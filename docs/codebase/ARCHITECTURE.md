@@ -28,7 +28,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 | `ModelStore` / `ModelPaths` | Model identity, safe download paths, staging, metadata and deletion lock | Inference generation | `ios/KoinoAI/ModelStore.swift` |
 | SwiftLlama call site | Native local generation request and cancellation task | HTTP auth or catalogue search | `ios/KoinoAI/LocalChatView.swift` |
 | `LocalInferenceEngine` | GGUF lifecycle, sampling request validation, streaming and cancellation boundary | Rust HTTP transport or UI presentation | `ios/KoinoAI/InferenceEngine.swift` |
-| `InferenceEngine` | Rust-side model listing and completion boundary | Swift lifecycle or Metal implementation | `core/src/lib.rs`, `core/src/request.rs` |
+| `InferenceEngine` | Rust-side model listing, completion and fragment-stream boundary | Swift lifecycle or Metal implementation | `core/src/lib.rs`, `core/src/request.rs` |
 | Rust router/request modules | Bearer auth, bounded JSON contract, HTTP errors | iOS lifecycle and Metal state | `core/src/lib.rs`, `core/src/request.rs` |
 
 ### 4) Reused Patterns
