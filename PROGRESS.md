@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `3c928f2` (`Secure Hugging Face GGUF downloads`), poussé sur `origin/main`.
+Dernier commit distant observé : `c5bb6a7` (`Introduce local inference engine contract`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -22,18 +22,17 @@ Dernier commit distant observé : `3c928f2` (`Secure Hugging Face GGUF downloads
 - Tests du lot HF : fixtures XCTest pour métadonnées, taille et checksum; compilation du bundle de tests confirmée.
 - Exécution XCTest simulateur : non exécutée; CoreSimulator renvoie `Connection refused` et aucun runtime/device disponible sur cet hôte.
 - Inference réelle dans le serveur Rust : non connectée. Le chat Rust retourne encore 503 par conception.
-- Inference locale SwiftLlama : le chemin compile et lie l’artefact llama.cpp/Metal vérifié; aucune génération sur appareil n’est encore validée.
+- Inference locale SwiftLlama : contrat `LocalInferenceEngine` ajouté autour du vrai `LlamaService` pour `load`, `unload`, `stream`, `cancel` et les capacités; le chemin compile et lie l’artefact llama.cpp/Metal vérifié, mais aucune génération sur appareil n’est encore validée.
 
 ## Étape en cours
 
-**Lot 3 — téléchargement Hugging Face sécurisé et vérifié.** Validé par compilation `iphoneos`, `build-for-testing` simulateur et tests Rust; aucun poids volumineux n’est ajouté au dépôt et aucun téléchargement complet n’est déclaré comme testé. L’exécution XCTest et le transfert réel sur appareil restent à faire.
+**Lot 4 — contrat d’inférence local SwiftLlama.** Validé par compilation `iphoneos` et `build-for-testing` simulateur, avec tests unitaires de validation des requêtes. Le contrat appelle le vrai SwiftLlama et ne produit aucun texte simulé; l’exécution XCTest, le chargement d’un poids et la génération sur appareil restent à faire.
 
 ## À faire ensuite, dans l’ordre
 
-1. Stabiliser le contrat moteur (`load`, `unload`, `generate`, `cancel`, `capabilities`) autour de l’inférence GGUF réelle.
-2. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
-3. Ajouter reprise/récupération durable, acceptation de licence et validation complète des métadonnées GGUF.
-4. Ajouter SSE/non-streaming réels, état serveur, lifecycle et tests d’intégration.
+1. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
+2. Ajouter reprise/récupération durable, acceptation de licence et validation complète des métadonnées GGUF.
+3. Ajouter SSE/non-streaming réels, état serveur, lifecycle et tests d’intégration.
 5. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
 
 ## Règles de preuve
