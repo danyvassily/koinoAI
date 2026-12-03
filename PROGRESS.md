@@ -2,14 +2,14 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `5c861b4` (`Route local SwiftLlama through Rust callbacks`), poussé sur `origin/main`.
+Dernier commit distant observé : `9677b87` (`Embed Rust server behind SwiftLlama callback`), poussé sur `origin/main`.
 
 ## État actuel
 
 - Documentation de cadrage lue intégralement : `AGENTS.md`, `README.md`, `docs/SPECIFICATIONS.md`, `docs/ROADMAP.md`.
 - Cartographie initiale du dépôt effectuée dans `docs/codebase/`.
 - Rust disponible : Cargo/rustc 1.94.1. Xcode disponible : 27.2 (build 27B52). Swift : 6.4.2.
-- `cargo test --all-features` : 17 tests réussis après ajout du contrat FFI.
+- `cargo test --all-features` : 20 tests réussis après ajout du serveur embarqué et du contrat FFI.
 - `cargo fmt --check` : corrigé localement par `cargo fmt`.
 - `cargo clippy --all-targets --all-features -- -D warnings` : 0 erreur.
 - Smoke HTTP du binaire Rust : `/health` 200, `/v1/models` authentifié 200, chat stream valide 503 honnête `engine_unavailable`; serveur arrêté proprement.
