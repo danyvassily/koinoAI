@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `8963740` (`Classify Tailscale server endpoints`), poussé sur `origin/main`.
+Dernier commit distant observé : `8760cdd` (`Add MLX Swift inference path`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -30,17 +30,19 @@ Dernier commit distant observé : `8963740` (`Classify Tailscale server endpoint
 - FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et le chemin local utilise le callback C pour appeler le vrai `LlamaService`, relayer les fragments et annuler. Le serveur Axum embarqué peut démarrer sur loopback, exposer health/models/SSE avec le même callback et s’arrêter proprement; le binaire desktop utilise encore `NoEngine`.
 - Cycle de vie iOS : `InferenceCoordinator` possède le moteur local et le serveur embarqué au niveau de l’application; `LocalChatView` ne coupe plus le serveur lors de sa disparition, et le passage en arrière-plan déclenche arrêt serveur, annulation et déchargement. Le callback Swift réinitialise son état après annulation afin que les générations suivantes restent prêtes.
 - Tailscale : `ServerClient` classe les endpoints loopback, MagicDNS `*.ts.net`, IPv4 tailnet `100.64.0.0/10`, IPv6 tailnet `fd7a:115c:a1e0::/48` et HTTPS; l’interface affiche le mode détecté et le client n’embarque aucune auth key. Les tests de politique et la compilation iOS sont validés, mais aucune connexion tailnet sur appareil n’est déclarée.
+- MLX Swift : ajout d’un onglet safetensors séparé de GGUF, avec `MLXLLM`/`MLXLMCommon`, `LLMModelFactory`, `ChatSession`, téléchargement Hugging Face et tokenizer réels. Les adaptateurs `Downloader`/`TokenizerLoader` sont implémentés directement afin d’éviter le produit macro `MLXHuggingFace`, dont SwiftSyntax ne se résout pas dans le graphe simulateur. La compilation `iphoneos` et `iphonesimulator` est validée; l’exécution modèle sur Apple Silicon reste non prouvée.
+- Validation de reprise MLX : `cargo test --all-features` réussit avec 20 tests, `cargo fmt --check` et Clippy réussissent. Le build XCTest MLX réussit; l’exécution ciblée reste bloquée par l’absence de runtime/device (`Unable to find a device matching ... iPhone 17`, CoreSimulator indisponible). Le commit `8760cdd` est poussé sur `origin/main`.
 
 ## Étape en cours
 
-**Lot 15 — politique de connectivité Tailscale.** Validé par build iPhoneOS et `build-for-testing` simulateur avec tests XCTest de classification loopback/MagicDNS/IPv4 tailnet/IPv6 tailnet/HTTPS et rejet HTTP distant. Cela ne constitue pas une preuve de VPN, ACL, reachability ou génération distante sans appareil et n’installe aucun daemon.
+**Lot 16 — intégration MLX Swift et Hugging Face safetensors.** Validé par build iPhoneOS et `build-for-testing` iphonesimulator avec Metal Toolchain 27B47, packages épinglés (`mlx-swift` 0.32.3, `mlx-swift-lm` 3.32.3, `swift-huggingface` 0.9.0, `swift-transformers` 1.3.5), tests de validation pré-réseau et suite Rust 20/20. Le runtime XCTest et l’inférence réelle restent bloqués par l’absence de CoreSimulator/runtime et d’appareil Apple Silicon connecté; aucun téléchargement de poids ni résultat de génération n’est déclaré.
 
 ## À faire ensuite, dans l’ordre
 
-1. Tester sur appareil la génération, l’annulation, la reprise du callback et le passage premier-plan/arrière-plan.
+1. Tester sur appareil la génération SwiftLlama et MLX, l’annulation, la reprise des callbacks et le passage premier-plan/arrière-plan.
 2. Vérifier la connexion réelle Mac↔iPhone via Tailscale, MagicDNS/IP tailnet, ACL et changement de réseau.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
-4. Traiter MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
+4. Évaluer les API iOS de calcul en arrière-plan uniquement après preuve sur matériel compatible.
 
 ## Règles de preuve
 
