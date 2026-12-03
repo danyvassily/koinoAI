@@ -59,6 +59,9 @@ final class ModelStore: ObservableObject {
     @Published private(set) var activeFilename: String?
     @Published private(set) var progress: Double?
     @Published var error: String?
+    @Published private(set) var lockedIDs: Set<String> = []
+    func lockModel(_ id: String) { lockedIDs.insert(id) }
+    func unlockModel(_ id: String) { lockedIDs.remove(id) }
     private var task: URLSessionDownloadTask?
     private var observation: NSKeyValueObservation?
     private let session: URLSession = .init(configuration: .default)
@@ -154,6 +157,7 @@ final class ModelStore: ObservableObject {
     func cancel() { task?.cancel() }
 
     func remove(_ model: InstalledModel) {
+        guard !lockedIDs.contains(model.id) else { error = "Modèle en cours d’utilisation."; return }
         guard models.contains(where: { $0.id == model.id }) else { return }
         do {
             try FileManager.default.removeItem(at: root.appendingPathComponent(model.id))
