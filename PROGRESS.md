@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `0e0481d` (`Harden remote Tailscale endpoint policy`), poussé sur `origin/main`.
+Dernier commit distant observé : `f18042f` (`Persist Hugging Face download resumes`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -19,6 +19,7 @@ Dernier commit distant observé : `0e0481d` (`Harden remote Tailscale endpoint p
 - Connectivité Swift↔Rust : `ServerClient` et `ServerView` appellent `/health`, `/v1/models` et le chat OpenAI/SSE; le token serveur est stocké dans le Keychain. Le binaire accepte `KOINO_BIND_ADDRESS`, avec loopback sécurisé par défaut.
 - Intégration Hugging Face : métadonnées de blobs demandées avec `blobs=true`; taille et SHA-256 LFS vérifiés avant publication quand le catalogue les fournit.
 - Validation GGUF : parse borné de l’en-tête version 2/3, compteurs, types de métadonnées et `general.architecture`; les fixtures XCTest ne se limitent plus au magic de quatre octets.
+- Reprise HF foreground : `ModelStore` persiste les resume data `URLSession` sous un nom dérivé de l’identité du modèle et les réutilise après une relance; la session background et l’interruption réelle restent non testées.
 - Authentification Hugging Face : token de lecture facultatif dans le Keychain; l’en-tête `Authorization` est supprimé pour toute redirection hors domaine Hugging Face.
 - Modèles gated : détectés et explicitement bloqués tant que le flux d’acceptation de licence n’existe pas.
 - Tailscale : aucune commande `tailscale`/`tailscaled` n’est installée sur l’hôte. La politique d’URL Swift refuse HTTP distant arbitraire et autorise uniquement loopback, HTTPS ou `*.ts.net`; aucune connexion tailnet réelle n’est déclarée.
@@ -29,7 +30,7 @@ Dernier commit distant observé : `0e0481d` (`Harden remote Tailscale endpoint p
 
 ## Étape en cours
 
-**Lot 10 — politique de connectivité Tailscale.** Validé par compilation `iphoneos` et `build-for-testing` simulateur avec tests d’URL loopback/HTTPS/`*.ts.net`. Aucun daemon Tailscale ni appareil tailnet n’est disponible sur l’hôte; la connectivité réelle, le lifecycle et le test réseau restent bloqués par l’environnement.
+**Lot 11 — reprise des téléchargements HF.** Validé par compilation `iphoneos` et `build-for-testing` simulateur après ajout des resume data persistées et du chemin de relance. La reprise foreground n’est pas déclarée exécutée sur appareil; Tailscale, lifecycle background et tests réseau restent bloqués par l’environnement.
 
 ## À faire ensuite, dans l’ordre
 
