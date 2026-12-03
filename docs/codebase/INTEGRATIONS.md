@@ -11,7 +11,7 @@
 | Rust `InferenceEngine` | In-process trait boundary | Convert validated OpenAI requests into real engine calls | No production implementation; `NoEngine` is explicit | high | `core/src/lib.rs`, `core/src/request.rs` |
 | Rust HTTP server | HTTP/OpenAI-compatible API | Swift health/model connectivity and authenticated chat/SSE transport | `KOINO_API_KEY`; bind address is loopback unless `KOINO_BIND_ADDRESS` is set | high | `core/src/main.rs`, `ios/KoinoAI/ServerClient.swift` |
 | crates.io | Cargo registry | Resolve Rust dependencies at build time | Cargo/network | medium | `core/Cargo.toml`, generated `core/Cargo.lock` |
-| Tailscale | `[TODO]` private network integration | Required by specification, not implemented | `[TODO]` | high | `docs/SPECIFICATIONS.md` |
+| Tailscale | Private network policy/lifecycle | Swift accepts HTTPS, loopback development and `*.ts.net` HTTP endpoints; daemon/install/device reachability are not implemented | Installed separately; no embedded auth key | high | `ios/KoinoAI/ServerClient.swift`, `docs/SPECIFICATIONS.md` |
 
 ### 2) Data Stores
 

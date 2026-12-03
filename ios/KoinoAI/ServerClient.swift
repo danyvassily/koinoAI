@@ -33,6 +33,7 @@ enum ServerClientError: LocalizedError, Equatable {
     case invalidResponse
     case httpStatus(Int)
     case remoteError(String)
+    case insecureRemoteURL
 
     var errorDescription: String? {
         switch self {
@@ -41,6 +42,7 @@ enum ServerClientError: LocalizedError, Equatable {
         case .invalidResponse: "Réponse du serveur invalide."
         case .httpStatus(let status): "Le serveur a répondu avec le statut HTTP \(status)."
         case .remoteError(let message): message
+        case .insecureRemoteURL: "Une adresse HTTP distante doit passer par Tailscale (*.ts.net) ou HTTPS."
         }
     }
 }
@@ -99,6 +101,12 @@ struct ServerClient: Sendable {
               ["http", "https"].contains(components.scheme?.lowercased()),
               components.host != nil else {
             throw ServerClientError.invalidBaseURL
+        }
+        let host = components.host?.lowercased() ?? ""
+        let isLoopback = ["localhost", "127.0.0.1", "::1"].contains(host)
+        let isTailscaleMagicDNS = host.hasSuffix(".ts.net")
+        if components.scheme?.lowercased() == "http", !isLoopback, !isTailscaleMagicDNS {
+            throw ServerClientError.insecureRemoteURL
         }
         let prefix = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         components.path = "/" + (prefix.isEmpty ? "" : prefix + "/") + path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))

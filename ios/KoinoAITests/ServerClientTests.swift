@@ -11,6 +11,10 @@ final class ServerClientTests: XCTestCase {
         XCTAssertThrowsError(try ServerClient.endpoint(baseURL: "file:///tmp/server", path: "/health")) { error in
             XCTAssertEqual(error as? ServerClientError, .invalidBaseURL)
         }
+        XCTAssertThrowsError(try ServerClient.endpoint(baseURL: "http://192.168.1.20:8080", path: "/health")) { error in
+            XCTAssertEqual(error as? ServerClientError, .insecureRemoteURL)
+        }
+        XCTAssertNoThrow(try ServerClient.endpoint(baseURL: "http://node.tailnet.ts.net", path: "/health"))
     }
 
     func testDecodesRustHealthAndModelsPayloads() throws {
