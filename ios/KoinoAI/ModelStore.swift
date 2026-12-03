@@ -139,11 +139,11 @@ enum ModelPaths {
     static func validateGGUF(_ url: URL, expectedBytes: Int64? = nil, expectedSHA256: String? = nil) throws {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
-        guard try handle.read(upToCount: 4) == Data("GGUF".utf8) else { throw ModelStorageError.invalidFile }
         let size = try handle.seekToEnd()
         if let expectedBytes {
             guard expectedBytes >= 0, size == UInt64(expectedBytes) else { throw ModelStorageError.sizeMismatch }
         }
+        try validateGGUFHeader(handle, fileSize: size)
         if let expectedSHA256 {
             try handle.seek(toOffset: 0)
             var hasher = SHA256()
@@ -154,6 +154,94 @@ enum ModelPaths {
             guard actual.caseInsensitiveCompare(expectedSHA256) == .orderedSame else {
                 throw ModelStorageError.checksumMismatch
             }
+        }
+    }
+
+    private static func validateGGUFHeader(_ handle: FileHandle, fileSize: UInt64) throws {
+        try handle.seek(toOffset: 0)
+        guard try readExact(handle, count: 4) == Data("GGUF".utf8) else { throw ModelStorageError.invalidFile }
+        let version = try readUInt32(handle)
+        guard version == 2 || version == 3 else { throw ModelStorageError.invalidFile }
+        let tensorCount = try readUInt64(handle)
+        let metadataCount = try readUInt64(handle)
+        guard tensorCount > 0, metadataCount > 0, metadataCount <= 1_000_000 else {
+            throw ModelStorageError.invalidFile
+        }
+
+        var architecture: String?
+        for _ in 0..<metadataCount {
+            let key = try readString(handle, fileSize: fileSize)
+            let type = try readUInt32(handle)
+            if key == "general.architecture" {
+                guard type == 8 else { throw ModelStorageError.invalidFile }
+                architecture = try readString(handle, fileSize: fileSize)
+                guard !(architecture?.isEmpty ?? true) else { throw ModelStorageError.invalidFile }
+            } else {
+                try skipValue(handle, type: type, fileSize: fileSize)
+            }
+        }
+        guard architecture != nil else { throw ModelStorageError.invalidFile }
+    }
+
+    private static func readExact(_ handle: FileHandle, count: Int) throws -> Data {
+        guard let data = try handle.read(upToCount: count), data.count == count else {
+            throw ModelStorageError.invalidFile
+        }
+        return data
+    }
+
+    private static func readUInt32(_ handle: FileHandle) throws -> UInt32 {
+        let data = try readExact(handle, count: 4)
+        return data.enumerated().reduce(UInt32.zero) { value, item in
+            value | UInt32(item.element) << UInt32(item.offset * 8)
+        }
+    }
+
+    private static func readUInt64(_ handle: FileHandle) throws -> UInt64 {
+        let data = try readExact(handle, count: 8)
+        return data.enumerated().reduce(UInt64.zero) { value, item in
+            value | UInt64(item.element) << UInt64(item.offset * 8)
+        }
+    }
+
+    private static func readString(_ handle: FileHandle, fileSize: UInt64) throws -> String {
+        let length = try readUInt64(handle)
+        guard length <= 16 * 1024 * 1024, length <= UInt64(Int.max) else {
+            throw ModelStorageError.invalidFile
+        }
+        try ensureAvailable(handle, bytes: length, fileSize: fileSize)
+        guard let data = try handle.read(upToCount: Int(length)),
+              data.count == Int(length),
+              let value = String(data: data, encoding: .utf8) else {
+            throw ModelStorageError.invalidFile
+        }
+        return value
+    }
+
+    private static func skipValue(_ handle: FileHandle, type: UInt32, fileSize: UInt64) throws {
+        switch type {
+        case 0, 1, 7: try skipBytes(handle, count: 1, fileSize: fileSize)
+        case 2, 3: try skipBytes(handle, count: 2, fileSize: fileSize)
+        case 4, 5, 6: try skipBytes(handle, count: 4, fileSize: fileSize)
+        case 8: _ = try readString(handle, fileSize: fileSize)
+        case 9:
+            let elementType = try readUInt32(handle)
+            let count = try readUInt64(handle)
+            guard count <= 1_000_000 else { throw ModelStorageError.invalidFile }
+            for _ in 0..<count { try skipValue(handle, type: elementType, fileSize: fileSize) }
+        case 10, 11, 12: try skipBytes(handle, count: 8, fileSize: fileSize)
+        default: throw ModelStorageError.invalidFile
+        }
+    }
+
+    private static func skipBytes(_ handle: FileHandle, count: UInt64, fileSize: UInt64) throws {
+        try ensureAvailable(handle, bytes: count, fileSize: fileSize)
+        try handle.seek(toOffset: handle.offsetInFile + count)
+    }
+
+    private static func ensureAvailable(_ handle: FileHandle, bytes: UInt64, fileSize: UInt64) throws {
+        guard bytes <= fileSize, handle.offsetInFile <= fileSize - bytes else {
+            throw ModelStorageError.invalidFile
         }
     }
 }

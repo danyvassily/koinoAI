@@ -172,7 +172,7 @@ actor LocalInferenceEngine {
                 } catch {
                     continuation.finish(throwing: error)
                 }
-                await self.finishGeneration(generationID)
+                self.finishGeneration(generationID)
             }
             continuation.onTermination = { @Sendable _ in
                 forwardingTask.cancel()

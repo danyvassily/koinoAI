@@ -34,18 +34,54 @@ final class ModelPathsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url) }
         try Data("HTML".utf8).write(to: url)
         XCTAssertThrowsError(try ModelPaths.validateGGUF(url))
-        try Data("GGUF".utf8).write(to: url)
+        try minimalGGUF().write(to: url)
         XCTAssertNoThrow(try ModelPaths.validateGGUF(url))
     }
 
     func testSizeAndChecksumValidation() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
-        let data = Data("GGUF payload".utf8)
+        let data = minimalGGUF()
         try data.write(to: url)
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         XCTAssertNoThrow(try ModelPaths.validateGGUF(url, expectedBytes: Int64(data.count), expectedSHA256: digest))
         XCTAssertThrowsError(try ModelPaths.validateGGUF(url, expectedBytes: Int64(data.count + 1)))
         XCTAssertThrowsError(try ModelPaths.validateGGUF(url, expectedSHA256: String(repeating: "0", count: 64)))
+    }
+
+    func testMetadataIsRequired() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        var data = Data("GGUF".utf8)
+        appendUInt32(3, to: &data)
+        appendUInt64(1, to: &data)
+        appendUInt64(0, to: &data)
+        try data.write(to: url)
+        XCTAssertThrowsError(try ModelPaths.validateGGUF(url))
+    }
+
+    private func minimalGGUF() -> Data {
+        var data = Data("GGUF".utf8)
+        appendUInt32(3, to: &data)
+        appendUInt64(1, to: &data)
+        appendUInt64(1, to: &data)
+        appendString("general.architecture", to: &data)
+        appendUInt32(8, to: &data)
+        appendString("llama", to: &data)
+        return data
+    }
+
+    private func appendString(_ value: String, to data: inout Data) {
+        let bytes = Data(value.utf8)
+        appendUInt64(UInt64(bytes.count), to: &data)
+        data.append(bytes)
+    }
+
+    private func appendUInt32(_ value: UInt32, to data: inout Data) {
+        data.append(contentsOf: withUnsafeBytes(of: value.littleEndian, Array.init))
+    }
+
+    private func appendUInt64(_ value: UInt64, to data: inout Data) {
+        data.append(contentsOf: withUnsafeBytes(of: value.littleEndian, Array.init))
     }
 }
