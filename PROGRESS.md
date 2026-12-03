@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `5b6b091` (`Scope local server lifecycle to app coordinator`), poussé sur `origin/main`.
+Dernier commit distant observé : `5b6b091` (`Scope local server lifecycle to app coordinator`), poussé sur `origin/main` avant le lot en cours.
 
 ## État actuel
 
@@ -29,15 +29,16 @@ Dernier commit distant observé : `5b6b091` (`Scope local server lifecycle to ap
 - Inference locale SwiftLlama : contrat `LocalInferenceEngine` ajouté autour du vrai `LlamaService` pour `load`, `unload`, `stream`, `cancel` et les capacités; le chemin compile et lie l’artefact llama.cpp/Metal vérifié, mais aucune génération sur appareil n’est encore validée.
 - FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et le chemin local utilise le callback C pour appeler le vrai `LlamaService`, relayer les fragments et annuler. Le serveur Axum embarqué peut démarrer sur loopback, exposer health/models/SSE avec le même callback et s’arrêter proprement; le binaire desktop utilise encore `NoEngine`.
 - Cycle de vie iOS : `InferenceCoordinator` possède le moteur local et le serveur embarqué au niveau de l’application; `LocalChatView` ne coupe plus le serveur lors de sa disparition, et le passage en arrière-plan déclenche arrêt serveur, annulation et déchargement. Le callback Swift réinitialise son état après annulation afin que les générations suivantes restent prêtes.
+- Tailscale : `ServerClient` classe les endpoints loopback, MagicDNS `*.ts.net`, IPv4 tailnet `100.64.0.0/10`, IPv6 tailnet `fd7a:115c:a1e0::/48` et HTTPS; l’interface affiche le mode détecté et le client n’embarque aucune auth key. Les tests de politique et la compilation iOS sont validés, mais aucune connexion tailnet sur appareil n’est déclarée.
 
 ## Étape en cours
 
-**Lot 14 — coordinator iOS et cycle de vie du serveur local.** Validé par build iPhoneOS et `build-for-testing` simulateur après intégration de `InferenceCoordinator`, arrêt sur `scenePhase.background`, correction de la réinitialisation du callback après annulation et régénération XcodeGen. Les 20 tests Rust du lot précédent restent verts; la génération réelle, l’exécution XCTest et le comportement de suspension restent non déclarés sans appareil/runtime.
+**Lot 15 — politique de connectivité Tailscale.** Validé par build iPhoneOS et `build-for-testing` simulateur avec tests XCTest de classification loopback/MagicDNS/IPv4 tailnet/IPv6 tailnet/HTTPS et rejet HTTP distant. Cela ne constitue pas une preuve de VPN, ACL, reachability ou génération distante sans appareil et n’installe aucun daemon.
 
 ## À faire ensuite, dans l’ordre
 
 1. Tester sur appareil la génération, l’annulation, la reprise du callback et le passage premier-plan/arrière-plan.
-2. Ajouter Tailscale, connectivité distante et tests réseau sur appareil.
+2. Vérifier la connexion réelle Mac↔iPhone via Tailscale, MagicDNS/IP tailnet, ACL et changement de réseau.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
 4. Traiter MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
 

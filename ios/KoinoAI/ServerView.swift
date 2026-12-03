@@ -21,6 +21,11 @@ struct ServerView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
+                    if let endpointKind = try? ServerClient.endpointKind(baseURL: baseURL) {
+                        Label(endpointKind.label, systemImage: endpointKind.symbol)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     SecureField("Token API", text: $token)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -70,7 +75,7 @@ struct ServerView: View {
                 }
                 if let error { Text(error).foregroundStyle(.red) }
                 Section("Sécurité") {
-                    Text("Le token est conservé dans le Keychain. Utilisez HTTPS ou un réseau privé de confiance pour une adresse distante.")
+                    Text("Le token est conservé dans le Keychain. Pour Tailscale, utilisez MagicDNS (*.ts.net) ou une adresse tailnet 100.64.0.0/10 / fd7a:115c:a1e0::/48. L’application utilise le VPN Tailscale déjà installé et n’embarque aucune auth key.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

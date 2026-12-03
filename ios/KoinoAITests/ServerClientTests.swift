@@ -17,6 +17,17 @@ final class ServerClientTests: XCTestCase {
         XCTAssertNoThrow(try ServerClient.endpoint(baseURL: "http://node.tailnet.ts.net", path: "/health"))
     }
 
+    func testClassifiesLoopbackTailscaleAndHTTPSEndpoints() throws {
+        XCTAssertEqual(try ServerClient.endpointKind(baseURL: "http://127.0.0.2:8080"), .loopback)
+        XCTAssertEqual(try ServerClient.endpointKind(baseURL: "http://node.tailnet.ts.net"), .tailscaleMagicDNS)
+        XCTAssertEqual(try ServerClient.endpointKind(baseURL: "http://100.101.2.3:8080"), .tailscaleIPv4)
+        XCTAssertEqual(try ServerClient.endpointKind(baseURL: "http://[fd7a:115c:a1e0::1]:8080"), .tailscaleIPv6)
+        XCTAssertEqual(try ServerClient.endpointKind(baseURL: "https://server.example.test"), .secureRemote)
+        XCTAssertThrowsError(try ServerClient.endpointKind(baseURL: "http://192.168.1.20:8080")) { error in
+            XCTAssertEqual(error as? ServerClientError, .insecureRemoteURL)
+        }
+    }
+
     func testDecodesRustHealthAndModelsPayloads() throws {
         let health = try JSONDecoder().decode(ServerHealth.self, from: Data(#"{"status":"online","inference_ready":false}"#.utf8))
         XCTAssertEqual(health, ServerHealth(status: "online", inferenceReady: false))

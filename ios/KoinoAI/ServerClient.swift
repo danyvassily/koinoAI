@@ -47,6 +47,32 @@ enum ServerClientError: LocalizedError, Equatable {
     }
 }
 
+enum ServerEndpointKind: Equatable {
+    case loopback
+    case tailscaleMagicDNS
+    case tailscaleIPv4
+    case tailscaleIPv6
+    case secureRemote
+
+    var label: String {
+        switch self {
+        case .loopback: "Boucle locale"
+        case .tailscaleMagicDNS: "Tailscale · MagicDNS"
+        case .tailscaleIPv4: "Tailscale · IPv4 tailnet"
+        case .tailscaleIPv6: "Tailscale · IPv6 tailnet"
+        case .secureRemote: "HTTPS distant"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .loopback: "internaldrive"
+        case .tailscaleMagicDNS, .tailscaleIPv4, .tailscaleIPv6: "network"
+        case .secureRemote: "lock.shield"
+        }
+    }
+}
+
 struct ServerChatMessage: Encodable, Sendable, Equatable {
     let role: String
     let content: String
@@ -93,27 +119,58 @@ struct ServerClient: Sendable {
         self.session = session
     }
 
+    static func endpointKind(baseURL: String) throws -> ServerEndpointKind {
+        let components = try baseComponents(baseURL: baseURL)
+        let host = normalizedHost(components.host ?? "")
+        if isLoopback(host) { return .loopback }
+        if host.hasSuffix(".ts.net") { return .tailscaleMagicDNS }
+        if isTailscaleIPv4(host) { return .tailscaleIPv4 }
+        if isTailscaleIPv6(host) { return .tailscaleIPv6 }
+        if components.scheme?.lowercased() == "https" { return .secureRemote }
+        throw ServerClientError.insecureRemoteURL
+    }
+
     static func endpoint(baseURL: String, path: String) throws -> URL {
-        let value = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var components = URLComponents(string: value),
-              components.user == nil,
-              components.password == nil,
-              ["http", "https"].contains(components.scheme?.lowercased()),
-              components.host != nil else {
-            throw ServerClientError.invalidBaseURL
-        }
-        let host = components.host?.lowercased() ?? ""
-        let isLoopback = ["localhost", "127.0.0.1", "::1"].contains(host)
-        let isTailscaleMagicDNS = host.hasSuffix(".ts.net")
-        if components.scheme?.lowercased() == "http", !isLoopback, !isTailscaleMagicDNS {
-            throw ServerClientError.insecureRemoteURL
-        }
+        var components = try baseComponents(baseURL: baseURL)
+        _ = try endpointKind(baseURL: baseURL)
         let prefix = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         components.path = "/" + (prefix.isEmpty ? "" : prefix + "/") + path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         components.query = nil
         components.fragment = nil
         guard let url = components.url else { throw ServerClientError.invalidBaseURL }
         return url
+    }
+
+    private static func baseComponents(baseURL: String) throws -> URLComponents {
+        let value = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let components = URLComponents(string: value),
+              components.user == nil,
+              components.password == nil,
+              ["http", "https"].contains(components.scheme?.lowercased()),
+              components.host != nil else {
+            throw ServerClientError.invalidBaseURL
+        }
+        return components
+    }
+
+    private static func normalizedHost(_ host: String) -> String {
+        host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    }
+
+    private static func isLoopback(_ host: String) -> Bool {
+        if ["localhost", "::1"].contains(host) { return true }
+        let octets = host.split(separator: ".").compactMap { Int($0) }
+        return octets.count == 4 && octets.allSatisfy({ (0...255).contains($0) }) && octets[0] == 127
+    }
+
+    private static func isTailscaleIPv4(_ host: String) -> Bool {
+        let octets = host.split(separator: ".").compactMap { Int($0) }
+        guard octets.count == 4, octets.allSatisfy({ (0...255).contains($0) }) else { return false }
+        return octets[0] == 100 && (64...127).contains(octets[1])
+    }
+
+    private static func isTailscaleIPv6(_ host: String) -> Bool {
+        host.hasPrefix("fd7a:115c:a1e0:")
     }
 
     func health(baseURL: String) async throws -> ServerHealth {

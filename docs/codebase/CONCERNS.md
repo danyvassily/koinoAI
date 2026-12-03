@@ -12,7 +12,7 @@
 | medium | GGUF validation does not inspect the complete tensor index or runtime compatibility | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse tensor metadata and verify the selected runtime architecture before publication. |
 | medium | Download has no background recovery or license workflow | `ModelStore.swift`, `ExplorerView.swift` | Suspended apps can interrupt large downloads; gated models remain unavailable | Add a background URLSession/recovery state and an explicit license-acceptance flow. |
 | medium | Local engine capabilities are conservative and not read from GGUF metadata | `InferenceEngine.swift` | Context/output limits may underuse or misrepresent a model | Parse GGUF metadata and verify runtime-compatible architecture on load. |
-| medium | Remote server lifecycle/Tailscale reachability is absent | `ServerView.swift`, `ServerClient.swift`, `core/src/main.rs` | A tailnet URL may still be unreachable or a daemon may be unavailable | Add lifecycle/status discovery and verify a real device-to-host path; current URL policy only prevents arbitrary remote HTTP. |
+| medium | Remote server lifecycle/Tailscale reachability is unverified | `ServerView.swift`, `ServerClient.swift`, `core/src/main.rs` | Classified tailnet addresses may still be unreachable, blocked by VPN/ACLs or unavailable on suspension | Verify a real device-to-host path and add health timeout/failover status; endpoint policy alone does not prove a Tailscale connection. |
 
 ### 2) Technical Debt
 

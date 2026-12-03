@@ -27,7 +27,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | request validation, C-layout FFI validation and callbacks, Swift-to-Rust request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/GGUF-header-metadata/checksum/inference-request/server-client/chat fixtures | Rust suite passed 17 tests; Swift test bundle compiled for arm64/x86_64 but did not execute. |
+| Unit | yes | request validation, C-layout FFI validation and callbacks, Swift-to-Rust request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/GGUF-header-metadata/checksum/inference-request/server-client/chat/Tailscale endpoint fixtures | Rust suite passed 20 tests; Swift test bundle compiled for arm64/x86_64 but did not execute. |
 | Integration | partial | Rust embedded server loopback `/health`, authenticated `/v1/models`, OpenAI SSE callback and stop; real HF transfer and SwiftLlama device generation | Rust loopback integration passed; device/runtime portions remain `[TODO]` |
 | E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
 
@@ -41,7 +41,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 - Coverage tool + threshold: `[TODO]`; no configuration found.
 - Current reported coverage: `[TODO]`.
-- Known gaps/flaky areas: real HF transfer/resume interruption, Keychain runtime behavior, download cancellation/race, background URLSession recovery, remote server/device integration, runtime SwiftLlama callback cancellation, memory/thermal lifecycle, device network paths.
+- Known gaps/flaky areas: real HF transfer/resume interruption, Keychain runtime behavior, download cancellation/race, background URLSession recovery, remote server/device integration, runtime SwiftLlama callback cancellation, memory/thermal lifecycle, device LAN/Tailscale paths.
 
 ### 6) Evidence
 
