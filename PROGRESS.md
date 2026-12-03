@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : mise à jour après validation du lot FFI en cours.
+Dernier commit distant observé : `5c861b4` (`Route local SwiftLlama through Rust callbacks`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -27,18 +27,18 @@ Dernier commit distant observé : mise à jour après validation du lot FFI en c
 - Exécution XCTest simulateur : non exécutée; CoreSimulator renvoie `Connection refused` et aucun runtime/device disponible sur cet hôte.
 - Inference réelle dans le serveur Rust : non connectée. La frontière `InferenceEngine` et la conversion `EngineRequest` existent, mais le binaire de production utilise encore `NoEngine` et retourne 503 par conception.
 - Inference locale SwiftLlama : contrat `LocalInferenceEngine` ajouté autour du vrai `LlamaService` pour `load`, `unload`, `stream`, `cancel` et les capacités; le chemin compile et lie l’artefact llama.cpp/Metal vérifié, mais aucune génération sur appareil n’est encore validée.
-- FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et les callbacks C sont testés côté Rust. Le callback SwiftLlama n’est pas encore enregistré dans le serveur Rust.
+- FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et le chemin local utilise le callback C pour appeler le vrai `LlamaService`, relayer les fragments et annuler. Le serveur HTTP Rust desktop utilise encore `NoEngine`.
 
 ## Étape en cours
 
-**Lot 12 — première frontière FFI Swift/Rust.** Validé par 17 tests Rust, compilation statique pour `aarch64-apple-ios`, `aarch64-apple-ios-sim` et `x86_64-apple-ios`, build iPhoneOS et `build-for-testing` simulateur arm64/x86_64. La génération réelle et l’exécution XCTest restent non déclarées sans appareil/runtime.
+**Lot 12 — première frontière FFI Swift/Rust et callback local.** Validé par 17 tests Rust, compilation statique pour `aarch64-apple-ios`, `aarch64-apple-ios-sim` et `x86_64-apple-ios`, build iPhoneOS, build du bundle XCTest arm64/x86_64 et intégration du vrai `LlamaService.streamCompletion` derrière le callback Rust. La génération réelle et l’exécution XCTest restent non déclarées sans appareil/runtime.
 
 ## À faire ensuite, dans l’ordre
 
-1. Enregistrer le callback SwiftLlama dans le gateway FFI, avec annulation/backpressure et ownership explicites.
+1. Connecter le callback local au lifecycle du serveur Rust et exposer `/v1/chat/completions` sans contourner l’ownership Swift.
 2. Ajouter Tailscale, lifecycle serveur et tests réseau sur appareil.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
-4. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
+4. Traiter MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
 
 ## Règles de preuve
 
