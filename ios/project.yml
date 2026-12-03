@@ -2,11 +2,18 @@ name: KoinoAI
 options:
   deploymentTarget:
     iOS: "26.0"
+packages:
+  SwiftLlama:
+    url: https://github.com/pgorzelany/swift-llama-cpp
+    exactVersion: 1.2.0
 targets:
   KoinoAI:
     type: application
     platform: iOS
     sources: [KoinoAI]
+    dependencies:
+      - package: SwiftLlama
+        product: SwiftLlama
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.koino.ai
