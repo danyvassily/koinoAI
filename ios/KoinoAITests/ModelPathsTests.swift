@@ -29,6 +29,13 @@ final class ModelPathsTests: XCTestCase {
         XCTAssertNotEqual(a, ModelPaths.identifier(repository: "org/model", revision: revision, filename: "Q8.gguf"))
     }
 
+    func testResumeURLIsHiddenAndStable() {
+        let root = URL(fileURLWithPath: "/tmp/KoinoModels", isDirectory: true)
+        let identifier = String(repeating: "b", count: 64)
+        let resume = ModelPaths.resumeURL(root: root, identifier: identifier)
+        XCTAssertEqual(resume.lastPathComponent, ".resume-\(identifier).data")
+    }
+
     func testHeaderValidation() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }

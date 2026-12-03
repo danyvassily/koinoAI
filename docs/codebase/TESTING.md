@@ -41,7 +41,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 - Coverage tool + threshold: `[TODO]`; no configuration found.
 - Current reported coverage: `[TODO]`.
-- Known gaps/flaky areas: real HF transfer, Keychain runtime behavior, download cancellation/race, remote server/device integration, SSE with a real engine, Rust/Swift FFI, engine cancellation, memory/thermal lifecycle, device network paths.
+- Known gaps/flaky areas: real HF transfer/resume interruption, Keychain runtime behavior, download cancellation/race, background URLSession recovery, remote server/device integration, SSE with a real engine, Rust/Swift FFI, engine cancellation, memory/thermal lifecycle, device network paths.
 
 ### 6) Evidence
 

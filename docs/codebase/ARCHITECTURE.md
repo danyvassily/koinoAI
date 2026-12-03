@@ -49,7 +49,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 - The Rust route now exposes an injectable `InferenceEngine` contract, but the production implementation is still `NoEngine` until Swift/Metal FFI exists.
 - Model validation checks magic, GGUF version/counters, bounded metadata including `general.architecture`, catalog size and SHA-256 when Hugging Face supplies them, but does not yet inspect the complete tensor index or verify runtime architecture compatibility.
 - `LocalInferenceEngine` reports a conservative fixed context limit until GGUF metadata parsing is implemented.
-- `ModelStore` uses a default foreground `URLSession` and has no persisted resume/recovery state.
+- `ModelStore` uses a foreground `URLSession` with persisted resume data, but has no background-session recovery or multipart assembly.
 - Physical-device execution and runtime inference remain unverified even though the generated iOS project and simulator test bundle compile.
 
 ### 6) Evidence

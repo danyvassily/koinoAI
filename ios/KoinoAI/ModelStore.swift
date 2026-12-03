@@ -136,6 +136,10 @@ enum ModelPaths {
         SHA256.hash(data: Data([repository, revision, filename].joined(separator: "\n").utf8))
             .map { String(format: "%02x", $0) }.joined()
     }
+
+    static func resumeURL(root: URL, identifier: String) -> URL {
+        root.appendingPathComponent(".resume-\(identifier).data")
+    }
     static func validateGGUF(_ url: URL, expectedBytes: Int64? = nil, expectedSHA256: String? = nil) throws {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
@@ -257,6 +261,7 @@ final class ModelStore: ObservableObject {
     func unlockModel(_ id: String) { lockedIDs.remove(id) }
     private var task: URLSessionDownloadTask?
     private var observation: NSKeyValueObservation?
+    private var activeResumeURL: URL?
     private let redirectDelegate = HFDownloadDelegate()
     private lazy var session: URLSession = .init(configuration: .default, delegate: redirectDelegate, delegateQueue: nil)
     private let root: URL
@@ -299,14 +304,13 @@ final class ModelStore: ObservableObject {
             guard !models.contains(where: { $0.id == id }) else { throw ModelStorageError.alreadyInstalled }
             let staging = root.appendingPathComponent(".partial-" + UUID().uuidString, isDirectory: true)
             let destination = root.appendingPathComponent(id, isDirectory: true)
+            let resumeURL = ModelPaths.resumeURL(root: root, identifier: id)
+            let resumeData = try? Data(contentsOf: resumeURL)
             error = nil
             activeFilename = filename
             progress = nil
-            var request = URLRequest(url: url)
-            if let token = try? HFTokenStore().read() {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            }
-            let download = session.downloadTask(with: request) { [weak self] temporary, response, failure in
+            activeResumeURL = resumeURL
+            let completion: @Sendable (URL?, URLResponse?, Error?) -> Void = { [weak self] temporary, response, failure in
                 // URLSession temporary files must be moved before this callback returns.
                 let result = Result {
                     if let failure { throw failure }
@@ -322,6 +326,7 @@ final class ModelStore: ObservableObject {
                         let metadata = InstalledModel(id: id, repository: repository, revision: revision, filename: filename, bytes: Int64(size))
                         try JSONEncoder().encode(metadata).write(to: staging.appendingPathComponent("metadata.json"), options: .atomic)
                         try FileManager.default.moveItem(at: staging, to: destination)
+                        try? FileManager.default.removeItem(at: resumeURL)
                     } catch {
                         try? FileManager.default.removeItem(at: staging)
                         throw error
@@ -331,6 +336,7 @@ final class ModelStore: ObservableObject {
                     guard let self else { return }
                     self.observation = nil
                     self.task = nil
+                    self.activeResumeURL = nil
                     self.activeFilename = nil
                     self.progress = nil
                     if case .failure(let failure) = result, (failure as NSError).code != NSURLErrorCancelled {
@@ -338,6 +344,16 @@ final class ModelStore: ObservableObject {
                     }
                     self.reload()
                 }
+            }
+            let download: URLSessionDownloadTask
+            if let resumeData, !resumeData.isEmpty {
+                download = session.downloadTask(withResumeData: resumeData, completionHandler: completion)
+            } else {
+                var request = URLRequest(url: url)
+                if let token = try? HFTokenStore().read() {
+                    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                }
+                download = session.downloadTask(with: request, completionHandler: completion)
             }
             task = download
             let taskID = download.taskIdentifier
@@ -352,7 +368,18 @@ final class ModelStore: ObservableObject {
         } catch { self.error = error.localizedDescription }
     }
 
-    func cancel() { task?.cancel() }
+    func cancel() {
+        guard let task else { return }
+        let resumeURL = activeResumeURL
+        task.cancel { [weak self] data in
+            guard let data, !data.isEmpty, let resumeURL else { return }
+            do {
+                try data.write(to: resumeURL, options: .atomic)
+            } catch {
+                Task { @MainActor [weak self] in self?.error = error.localizedDescription }
+            }
+        }
+    }
 
     func remove(_ model: InstalledModel) {
         guard !lockedIDs.contains(model.id) else { error = "Modèle en cours d’utilisation."; return }

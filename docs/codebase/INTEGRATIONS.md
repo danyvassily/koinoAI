@@ -31,7 +31,7 @@
 ### 4) Reliability and Failure Behavior
 
 - Retry/backoff behavior: none in `HubClient` or `ModelStore`; integrity failures fail before publication.
-- Timeout policy: `HubClient` sets a 30-second request timeout; download timeout/resume policy is `[TODO]`.
+- Timeout policy: `HubClient` sets a 30-second request timeout; foreground URLSession resume data is persisted, while background timeout/recovery is `[TODO]`.
 - Circuit-breaker or fallback behavior: none; Tailscale/failover are `[TODO]`.
 
 ### 5) Observability for Integrations
