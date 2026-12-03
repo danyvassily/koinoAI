@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `97c5f9b` (`Enforce bounded and explicit API request contract`)
+Dernier commit distant observé : `8a0a72e` (`Harden Rust API bootstrap and document baseline`), poussé sur `origin/main`.
 
 ## État actuel
 
