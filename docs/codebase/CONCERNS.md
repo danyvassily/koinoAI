@@ -13,6 +13,7 @@
 | medium | Download has no background recovery or license workflow | `ModelStore.swift`, `ExplorerView.swift` | Suspended apps can interrupt large downloads; gated models remain unavailable | Add a background URLSession/recovery state and an explicit license-acceptance flow. |
 | medium | Local engine capabilities are conservative and not read from GGUF metadata | `InferenceEngine.swift` | Context/output limits may underuse or misrepresent a model | Parse GGUF metadata and verify runtime-compatible architecture on load. |
 | medium | Remote server lifecycle/Tailscale reachability is unverified | `ServerView.swift`, `ServerClient.swift`, `core/src/main.rs` | Classified tailnet addresses may still be unreachable, blocked by VPN/ACLs or unavailable on suspension | Verify a real device-to-host path and add health timeout/failover status; endpoint policy alone does not prove a Tailscale connection. |
+| medium | MLX model loading and generation are compile-validated but not hardware-validated | `MLXInferenceEngine.swift`, `MLXChatView.swift` | Apple-Silicon memory, Metal kernels, tokenizer compatibility and real Hub cache behavior may still fail at runtime | Run a small public safetensors model on a physical Apple-Silicon iPhone/iPad and record load, stream, cancellation and memory evidence. |
 
 ### 2) Technical Debt
 
@@ -21,6 +22,7 @@
 | Embedded server lifecycle is app-scoped but not background-capable | `InferenceCoordinator` stops the server on scene background and owns shutdown of the local engine | `ios/KoinoAI/InferenceCoordinator.swift`, `ios/KoinoAI/KoinoAIApp.swift` | A suspended app cannot promise continued service; shutdown races still need device evidence | Verify foreground/background transitions and cancellation on hardware, then evaluate permitted background execution APIs. |
 | No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
 | No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
+| MLX uses direct Hugging Face adapters instead of macro convenience APIs | Upstream macro target could not resolve SwiftSyntax modules for the simulator build | `ios/KoinoAI/MLXHuggingFaceAdapters.swift`, `ios/project.yml` | Future upstream protocol changes can require a synchronized adapter update | Keep the adapter contract tests and recheck against each pinned MLX Swift LM release. |
 
 ### 3) Security Concerns
 

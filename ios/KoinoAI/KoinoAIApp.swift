@@ -13,6 +13,7 @@ struct KoinoAIApp: App {
                     .tabItem { Label("Explorer", systemImage: "magnifyingglass") }
                 LibraryView().tabItem { Label("Bibliothèque", systemImage: "square.stack") }
                 LocalChatView().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }
+                MLXChatView().tabItem { Label("MLX", systemImage: "sparkles") }
                 ServerView().tabItem { Label("Serveur", systemImage: "server.rack") }
                 SettingsView().tabItem { Label("Réglages", systemImage: "gearshape") }
             }

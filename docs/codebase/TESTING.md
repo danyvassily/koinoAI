@@ -27,8 +27,8 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | request validation, C-layout FFI validation and callbacks, Swift-to-Rust request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/GGUF-header-metadata/checksum/inference-request/server-client/chat/Tailscale endpoint fixtures | Rust suite passed 20 tests; Swift test bundle compiled for arm64/x86_64 but did not execute. |
-| Integration | partial | Rust embedded server loopback `/health`, authenticated `/v1/models`, OpenAI SSE callback and stop; real HF transfer and SwiftLlama device generation | Rust loopback integration passed; device/runtime portions remain `[TODO]` |
+| Unit | yes | request validation, C-layout FFI validation and callbacks, Swift-to-Rust request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/GGUF-header-metadata/checksum/inference-request/server-client/chat/Tailscale endpoint fixtures, MLX model/repository identifier validation | Rust suite passed 20 tests; Swift test bundle compiled for arm64/x86_64 but did not execute. |
+| Integration | partial | Rust embedded server loopback `/health`, authenticated `/v1/models`, OpenAI SSE callback and stop; real HF transfer, SwiftLlama device generation and MLX model load/generation | Rust loopback integration passed; device/runtime portions remain `[TODO]` |
 | E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
 
 ### 4) Mocking and Isolation Strategy
@@ -49,4 +49,5 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 - `core/src/request.rs`
 - `ios/KoinoAITests/HubClientTests.swift`
 - `ios/KoinoAITests/ModelPathsTests.swift`
+- `ios/KoinoAITests/MLXInferenceEngineTests.swift`
 - `PROGRESS.md`

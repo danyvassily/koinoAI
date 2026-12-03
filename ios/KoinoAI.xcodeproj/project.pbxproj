@@ -9,21 +9,29 @@
 /* Begin PBXBuildFile section */
 		06C7B4059C2CE213670234CB /* RustCoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */; };
 		1068558C4D9834D31571D0F2 /* SwiftLlama in Frameworks */ = {isa = PBXBuildFile; productRef = 4C1EBA827B640D4F7F9DF676 /* SwiftLlama */; };
+		2F6595DE0AB50FE0921F7EDF /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 7C49D49120F0AA9EA3882C0A /* MLXLMCommon */; };
+		4524559784246FBFCCC7331A /* MLXInferenceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BED18401D49EB81AA5767D0 /* MLXInferenceEngine.swift */; };
 		4A139D4541D84DB361123E11 /* HubClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564E120CB051F988A13407D8 /* HubClientTests.swift */; };
 		585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CBA21213C20F84C329AD03 /* LocalChatView.swift */; };
+		5F1F8B3D936690708E975781 /* MLXHuggingFaceAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9DD9C630FAD386105A342D /* MLXHuggingFaceAdapters.swift */; };
 		8B1BE288D7F8405360A7E3A7 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38122E9894393F82F4DC6222 /* HubClient.swift */; };
+		A296AF007576C5DB6391A92E /* MLXChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72917F8D67A0D1EB4E57601 /* MLXChatView.swift */; };
 		A4B267170AE7E5845D08EF6C /* ModelPathsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */; };
 		AA0D2D6AEA508A93CA714C72 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577987AD71B94F49EE1A1E8A /* SettingsView.swift */; };
 		AC6A2308AB9FF1DFF5F073BC /* ServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55C9A22C0536AAC80C1592A /* ServerClient.swift */; };
 		B6F2A9CF6A3A56B37959917A /* InferenceEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE4A1B7815435AC174B7619 /* InferenceEngineTests.swift */; };
 		B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */; };
 		B98FDC19B30C925BF9F198A9 /* InferenceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C85AB5575765B8A47AC67E /* InferenceEngine.swift */; };
+		C2DB721811690E34F4034EE2 /* HuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = 7853125C546E1BBA1CB5FE46 /* HuggingFace */; };
 		D4C7A533C5283D17E4F966D5 /* InferenceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7002023EDC13AB2D85AA9E51 /* InferenceCoordinator.swift */; };
 		E24FAFB771A2A0B6A7BCC067 /* ServerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8981DAADF1C4B38DC7F679 /* ServerView.swift */; };
 		E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */; };
 		E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7520A81A56B36481F4DAA41D /* ExplorerView.swift */; };
 		EADA0E79AE0A0C92E7AEF73D /* ServerClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157B89A7C9414EA95BF11726 /* ServerClientTests.swift */; };
 		F26E92094CD889625945CA1A /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E628F972B53F72142AA9F5 /* LibraryView.swift */; };
+		F4119F82F9D513EC5D00B83C /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 6E0D9B70A1C131DE9720E451 /* MLXLLM */; };
+		F554AC996A03CE86EF055802 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = 09D7349537A06B7DCE4A2148 /* MLX */; };
+		FDA60CC0FD8BDBD4E91B747D /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = BAE4708D6D020BBD7A1E7B02 /* Tokenizers */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +50,7 @@
 		2F92DD71FDC400F139377FE0 /* KoinoAITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KoinoAITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		37632BE0697B1A65573123E0 /* KoinoAI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KoinoAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		38122E9894393F82F4DC6222 /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
+		4BED18401D49EB81AA5767D0 /* MLXInferenceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXInferenceEngine.swift; sourceTree = "<group>"; };
 		564E120CB051F988A13407D8 /* HubClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClientTests.swift; sourceTree = "<group>"; };
 		577987AD71B94F49EE1A1E8A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCoreBridge.swift; sourceTree = "<group>"; };
@@ -49,8 +58,10 @@
 		7002023EDC13AB2D85AA9E51 /* InferenceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceCoordinator.swift; sourceTree = "<group>"; };
 		7520A81A56B36481F4DAA41D /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
 		8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPathsTests.swift; sourceTree = "<group>"; };
+		8D9DD9C630FAD386105A342D /* MLXHuggingFaceAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXHuggingFaceAdapters.swift; sourceTree = "<group>"; };
 		A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStore.swift; sourceTree = "<group>"; };
 		ADE4A1B7815435AC174B7619 /* InferenceEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceEngineTests.swift; sourceTree = "<group>"; };
+		B72917F8D67A0D1EB4E57601 /* MLXChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXChatView.swift; sourceTree = "<group>"; };
 		C55C9A22C0536AAC80C1592A /* ServerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerClient.swift; sourceTree = "<group>"; };
 		C9C85AB5575765B8A47AC67E /* InferenceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceEngine.swift; sourceTree = "<group>"; };
 		CD8981DAADF1C4B38DC7F679 /* ServerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerView.swift; sourceTree = "<group>"; };
@@ -63,6 +74,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				1068558C4D9834D31571D0F2 /* SwiftLlama in Frameworks */,
+				F554AC996A03CE86EF055802 /* MLX in Frameworks */,
+				F4119F82F9D513EC5D00B83C /* MLXLLM in Frameworks */,
+				2F6595DE0AB50FE0921F7EDF /* MLXLMCommon in Frameworks */,
+				C2DB721811690E34F4034EE2 /* HuggingFace in Frameworks */,
+				FDA60CC0FD8BDBD4E91B747D /* Tokenizers in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -88,6 +104,9 @@
 				0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */,
 				F1E628F972B53F72142AA9F5 /* LibraryView.swift */,
 				68CBA21213C20F84C329AD03 /* LocalChatView.swift */,
+				B72917F8D67A0D1EB4E57601 /* MLXChatView.swift */,
+				8D9DD9C630FAD386105A342D /* MLXHuggingFaceAdapters.swift */,
+				4BED18401D49EB81AA5767D0 /* MLXInferenceEngine.swift */,
 				A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */,
 				58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */,
 				C55C9A22C0536AAC80C1592A /* ServerClient.swift */,
@@ -135,6 +154,11 @@
 			name = KoinoAI;
 			packageProductDependencies = (
 				4C1EBA827B640D4F7F9DF676 /* SwiftLlama */,
+				09D7349537A06B7DCE4A2148 /* MLX */,
+				6E0D9B70A1C131DE9720E451 /* MLXLLM */,
+				7C49D49120F0AA9EA3882C0A /* MLXLMCommon */,
+				7853125C546E1BBA1CB5FE46 /* HuggingFace */,
+				BAE4708D6D020BBD7A1E7B02 /* Tokenizers */,
 			);
 			productName = KoinoAI;
 			productReference = 37632BE0697B1A65573123E0 /* KoinoAI.app */;
@@ -179,7 +203,11 @@
 			mainGroup = 09118A7CC196DA1EE9FDD481;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				3EDC43D9E95B2990A0C2FFD6 /* XCRemoteSwiftPackageReference "swift-huggingface" */,
+				1B37B9CC193F03F95B1FA576 /* XCRemoteSwiftPackageReference "mlx-swift" */,
+				97BC487EE45033EAE870E4E6 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
 				5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */,
+				1C2E85B6892C833B495C639D /* XCRemoteSwiftPackageReference "swift-transformers" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 38460CC33149EF18C02CA6EF /* Products */;
@@ -226,6 +254,9 @@
 				B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */,
 				F26E92094CD889625945CA1A /* LibraryView.swift in Sources */,
 				585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */,
+				A296AF007576C5DB6391A92E /* MLXChatView.swift in Sources */,
+				5F1F8B3D936690708E975781 /* MLXHuggingFaceAdapters.swift in Sources */,
+				4524559784246FBFCCC7331A /* MLXInferenceEngine.swift in Sources */,
 				E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */,
 				06C7B4059C2CE213670234CB /* RustCoreBridge.swift in Sources */,
 				AC6A2308AB9FF1DFF5F073BC /* ServerClient.swift in Sources */,
@@ -490,6 +521,30 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		1B37B9CC193F03F95B1FA576 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 0.32.3;
+			};
+		};
+		1C2E85B6892C833B495C639D /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers";
+			requirement = {
+				kind = exactVersion;
+				version = 1.3.5;
+			};
+		};
+		3EDC43D9E95B2990A0C2FFD6 /* XCRemoteSwiftPackageReference "swift-huggingface" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-huggingface";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.0;
+			};
+		};
 		5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/pgorzelany/swift-llama-cpp";
@@ -498,13 +553,46 @@
 				version = 1.2.0;
 			};
 		};
+		97BC487EE45033EAE870E4E6 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
+			requirement = {
+				kind = exactVersion;
+				version = 3.32.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		09D7349537A06B7DCE4A2148 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1B37B9CC193F03F95B1FA576 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
 		4C1EBA827B640D4F7F9DF676 /* SwiftLlama */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */;
 			productName = SwiftLlama;
+		};
+		6E0D9B70A1C131DE9720E451 /* MLXLLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 97BC487EE45033EAE870E4E6 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLLM;
+		};
+		7853125C546E1BBA1CB5FE46 /* HuggingFace */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3EDC43D9E95B2990A0C2FFD6 /* XCRemoteSwiftPackageReference "swift-huggingface" */;
+			productName = HuggingFace;
+		};
+		7C49D49120F0AA9EA3882C0A /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 97BC487EE45033EAE870E4E6 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		BAE4708D6D020BBD7A1E7B02 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1C2E85B6892C833B495C639D /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
