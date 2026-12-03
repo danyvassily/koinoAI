@@ -63,6 +63,7 @@ struct ExplorerView: View {
 
 struct ModelDetailView: View {
     let model: HubModel
+    @EnvironmentObject private var store: ModelStore
     @State private var detail: HubDetail?
     @State private var error: String?
     var body: some View {
@@ -70,14 +71,35 @@ struct ModelDetailView: View {
             Section("Modèle") {
                 Text(model.id)
                 if let sha = detail?.sha { Text(sha).font(.caption.monospaced()) }
-                Text("Installation et compatibilité moteur non encore validées.")
+                Text("La compatibilité du moteur reste à vérifier.")
                     .foregroundStyle(.secondary)
+            }
+            if let error = store.error { Text(error).foregroundStyle(.red) }
+            if let filename = store.activeFilename {
+                Section("Téléchargement") {
+                    Text(filename)
+                    if let progress = store.progress { ProgressView(value: min(1, max(0, progress))) }
+                    else { ProgressView() }
+                    Button("Annuler", role: .destructive) { store.cancel() }
+                }
             }
             Section("Fichiers") {
                 if let error { Text(error).foregroundStyle(.red) }
                 else if let detail {
                     ForEach(detail.siblings ?? []) { file in
-                        Label(file.rfilename, systemImage: file.isGGUF ? "cpu" : "doc")
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(file.rfilename, systemImage: file.isGGUF ? "cpu" : "doc")
+                            if file.isGGUF, let sha = detail.sha {
+                                let id = ModelPaths.identifier(repository: model.id, revision: sha, filename: file.rfilename)
+                                if store.models.contains(where: { $0.id == id }) {
+                                    Label("Installé", systemImage: "checkmark.circle").foregroundStyle(.green)
+                                } else {
+                                    Button("Télécharger") {
+                                        store.download(repository: model.id, revision: sha, filename: file.rfilename)
+                                    }.disabled(store.activeFilename != nil)
+                                }
+                            }
+                        }
                     }
                 } else { ProgressView() }
             }
