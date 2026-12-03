@@ -6,7 +6,7 @@
 
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
-| high | Rust API has no inference engine and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Define and connect a real engine boundary; keep 503 only when no model is loaded. |
+| high | Rust API has no production inference implementation and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Connect the boundary to Swift/Metal FFI; keep 503 only when no model is loaded. |
 | high | iOS app has no physical-device/runtime inference verification | `ios/README.md`, `PROGRESS.md` | Metal generation or lifecycle issues may remain hidden | Run XCTest and a real GGUF generation smoke test on target hardware. |
 | high | Swift and Rust paths are disconnected | `LocalChatView.swift`, `core/src/main.rs` | Local chat cannot be exposed through the documented API | Define FFI/API ownership and integration tests. |
 | medium | GGUF validation does not parse complete metadata or architecture | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse the GGUF metadata and verify the selected runtime architecture before publication. |

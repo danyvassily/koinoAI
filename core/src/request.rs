@@ -1,5 +1,19 @@
 use serde::Deserialize;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EngineMessage {
+    pub role: &'static str,
+    pub content: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct EngineRequest {
+    pub model: String,
+    pub messages: Vec<EngineMessage>,
+    pub temperature: f32,
+    pub max_tokens: u32,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChatRequest {
@@ -27,6 +41,14 @@ pub enum Role {
 }
 
 impl Role {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::User => "user",
+            Self::Assistant => "assistant",
+        }
+    }
+
     fn is_supported(&self) -> bool {
         matches!(self, Self::System | Self::User | Self::Assistant)
     }
@@ -62,6 +84,22 @@ impl ChatRequest {
         }
         Ok(())
     }
+
+    pub fn into_engine_request(self) -> EngineRequest {
+        EngineRequest {
+            model: self.model,
+            messages: self
+                .messages
+                .into_iter()
+                .map(|message| EngineMessage {
+                    role: message.role.as_str(),
+                    content: message.content,
+                })
+                .collect(),
+            temperature: self.temperature.unwrap_or(0.7),
+            max_tokens: self.max_tokens.unwrap_or(2048),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -89,5 +127,19 @@ mod tests {
         )
         .unwrap();
         assert!(r.validate().is_err());
+    }
+
+    #[test]
+    fn maps_valid_request_to_engine_contract() {
+        let r: ChatRequest = serde_json::from_str(
+            r#"{"model":"local","messages":[{"role":"system","content":"be concise"},{"role":"user","content":"hello"}]}"#,
+        )
+        .unwrap();
+        let engine = r.into_engine_request();
+        assert_eq!(engine.model, "local");
+        assert_eq!(engine.messages[0].role, "system");
+        assert_eq!(engine.messages[1].content, "hello");
+        assert_eq!(engine.temperature, 0.7);
+        assert_eq!(engine.max_tokens, 2048);
     }
 }

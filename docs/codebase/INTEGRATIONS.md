@@ -8,6 +8,7 @@
 |--------|---------------------------|---------|------------|-------------|----------|
 | Hugging Face Hub | HTTPS API/download | Search models, inspect blob metadata and download pinned GGUF weights | Public requests or optional read token from Keychain; gated downloads are detected and blocked | high | `ios/KoinoAI/HubClient.swift`, `ModelStore.swift`, `SettingsView.swift` |
 | SwiftLlama | Swift Package/native runtime | Local GGUF generation | Package dependency, no app credential | high | `ios/project.yml`, `LocalChatView.swift` |
+| Rust `InferenceEngine` | In-process trait boundary | Convert validated OpenAI requests into real engine calls | No production implementation; `NoEngine` is explicit | high | `core/src/lib.rs`, `core/src/request.rs` |
 | crates.io | Cargo registry | Resolve Rust dependencies at build time | Cargo/network | medium | `core/Cargo.toml`, generated `core/Cargo.lock` |
 | Tailscale | `[TODO]` private network integration | Required by specification, not implemented | `[TODO]` | high | `docs/SPECIFICATIONS.md` |
 
