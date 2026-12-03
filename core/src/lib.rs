@@ -1,4 +1,5 @@
 //! OpenAI-compatible HTTP boundary with an explicit, pluggable inference engine.
+mod ffi;
 mod request;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::{

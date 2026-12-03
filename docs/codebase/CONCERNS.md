@@ -6,7 +6,7 @@
 
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
-| high | Rust API has no production inference implementation and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Connect the boundary to Swift/Metal FFI; keep 503 only when no model is loaded. |
+| high | Rust API has no production inference implementation and returns 503 for chat | `core/src/lib.rs`, `core/src/ffi.rs` | Product MVP cannot serve a model | Register the C callback gateway with SwiftLlama and connect server lifecycle; keep 503 only when no model is loaded. |
 | high | iOS app has no physical-device/runtime inference verification | `ios/README.md`, `PROGRESS.md` | Metal generation or lifecycle issues may remain hidden | Run XCTest and a real GGUF generation smoke test on target hardware. |
 | high | Swift and Rust chat path has no runtime/device evidence | `ServerClient.swift`, `ServerView.swift`, `core/src/main.rs` | Compiled transport may still fail on ATS, network reachability or a real engine | Run authenticated chat/SSE integration tests against a ready host and a physical device. |
 | medium | GGUF validation does not inspect the complete tensor index or runtime compatibility | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse tensor metadata and verify the selected runtime architecture before publication. |
@@ -18,7 +18,7 @@
 
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |-----------|---------------|-------|-----------------|---------------|
-| Rust engine boundary is still absent | Request fields are validated but no engine consumes them yet | `core/src/lib.rs`, `core/src/request.rs` | API remains 503 and cannot serve a model | Define and connect the real engine contract; preserve explicit 503 until then. |
+| Rust engine callback is not yet connected to SwiftLlama | The C ABI is linked and validates requests, but no production callback context is registered | `core/include/koino_core.h`, `core/src/ffi.rs`, `ios/KoinoAI/RustCoreBridge.swift` | API remains 503 and cannot serve a model | Add an owned Swift callback context with cancellation/backpressure, then connect it to the Rust server lifecycle. |
 | No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
 | No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
 

@@ -9,7 +9,7 @@
 | Primary language | Swift for the iOS app; Rust for the HTTP core | `ios/KoinoAI/*.swift`, `core/src/*.rs` |
 | Runtime + version | Swift 6.4.2 / Xcode 27.2 on the audit host; Rust 1.94.1; iOS deployment target 26.0 | `ios/project.yml`; audit terminal output; `core/Cargo.toml` |
 | Package manager | Cargo for Rust; Swift Package Manager dependency declaration | `core/Cargo.toml`, `ios/project.yml` |
-| Module/build system | Cargo crate and Xcode project generated from XcodeGen specification | `core/Cargo.toml`, `ios/project.yml`, `ios/KoinoAI.xcodeproj/project.pbxproj` |
+| Module/build system | Cargo crate/static library and Xcode project generated from XcodeGen specification | `core/Cargo.toml`, `core/include/koino_core.h`, `ios/project.yml`, `ios/KoinoAI.xcodeproj/project.pbxproj` |
 
 ### 2) Production Frameworks and Dependencies
 
@@ -20,6 +20,7 @@
 | serde / serde_json | `1` | JSON request decoding and response encoding | `core/Cargo.toml`, `core/src/request.rs` |
 | subtle | `2` | Constant-time bearer token comparison | `core/Cargo.toml`, `core/src/lib.rs` |
 | SwiftLlama | exact `1.2.0` | Native GGUF generation from Swift | `ios/project.yml`, `ios/KoinoAI/LocalChatView.swift` |
+| Rust C ABI | checked-in header + Cargo static library | Swift request validation and future callback engine bridge | `core/include/koino_core.h`, `core/src/ffi.rs`, `scripts/build-rust-ffi.sh` |
 
 ### 3) Development Toolchain
 

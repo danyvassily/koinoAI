@@ -18,6 +18,8 @@ xcodebuild -project KoinoAI.xcodeproj -scheme KoinoAI -sdk iphonesimulator \
 
 The native app and test bundle compile on Xcode 27.2 with the iOS 27.2 SDK. XCTest execution requires an available CoreSimulator runtime or physical device; this checkout’s host currently reports `CoreSimulatorService ... Connection refused`.
 
+The Xcode target runs `scripts/build-rust-ffi.sh` before linking. It builds `koino-core` as a static library for the active device or simulator architectures and links the checked-in C header through the Swift bridging header.
+
 ## Implemented in source
 - Public Hugging Face model search and repository file listing.
 - Single foreground GGUF download, progress observation and cancellation.
@@ -26,10 +28,11 @@ The native app and test bundle compile on Xcode 27.2 with the iOS 27.2 SDK. XCTe
 - Optional Hugging Face read token stored in Keychain; authorization is stripped from redirects outside Hugging Face hosts.
 - Gated repositories are detected and kept blocked until a future license-acceptance flow exists.
 - A local inference contract now owns GGUF load/unload, streaming generation, cancellation and reported capabilities around SwiftLlama.
+- The Swift request boundary calls the linked Rust C ABI for bounded request validation; the ABI also defines a callback gateway for the later SwiftLlama-to-Rust engine connection.
 - The Server tab calls the Rust `/health` and authenticated `/v1/models` endpoints with a configurable base URL, then sends OpenAI chat completions and consumes SSE when a ready model is exposed; the server API token is stored in Keychain.
 - Persistent model library in Application Support, excluded from backup; atomic directory publication and confirmed deletion.
 
 ## Limitations
-No physical-device or runtime inference verification yet. The local engine contract is wired to SwiftLlama but no real GGUF generation has run on this host. The remote chat path compiles but has not run against a ready engine or a physical network path. GGUF validation parses the bounded header/metadata needed to require `general.architecture`, but does not yet inspect the complete tensor index or prove runtime architecture compatibility. Remote URL policy rejects arbitrary HTTP and allows loopback, HTTPS or `*.ts.net`; Tailscale installation, daemon lifecycle and device reachability remain unverified. There is no background URLSession recovery, multipart assembly, disk quota or Swift/Metal FFI. Gated-model license acceptance is not implemented. A suspended app may interrupt a foreground transfer; cancellation may still race a completed transfer.
+No physical-device or runtime inference verification yet. The local engine contract is wired to SwiftLlama and request validation crosses the linked Rust C ABI, but the callback gateway is not yet registered as the production Rust HTTP engine and no real GGUF generation has run on this host. The remote chat path compiles but has not run against a ready engine or a physical network path. GGUF validation parses the bounded header/metadata needed to require `general.architecture`, but does not yet inspect the complete tensor index or prove runtime architecture compatibility. Remote URL policy rejects arbitrary HTTP and allows loopback, HTTPS or `*.ts.net`; Tailscale installation, daemon lifecycle and device reachability remain unverified. There is no background URLSession recovery, multipart assembly or disk quota. Gated-model license acceptance is not implemented. A suspended app may interrupt a foreground transfer; cancellation may still race a completed transfer.
 
 Tests are included for search/detail URL construction, catalog and GGUF metadata decoding, path validation, revision pinning, identity, header, size and checksum checking. Their simulator test bundle compilation is verified; runtime execution remains pending an available simulator or device.

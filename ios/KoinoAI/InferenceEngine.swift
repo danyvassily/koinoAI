@@ -6,6 +6,7 @@ enum InferenceRequestError: LocalizedError, Equatable {
     case emptyMessage
     case invalidTemperature
     case invalidMaxTokens
+    case rustValidationFailed
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +14,7 @@ enum InferenceRequestError: LocalizedError, Equatable {
         case .emptyMessage: "Un message ne peut pas être vide."
         case .invalidTemperature: "La température doit être comprise entre 0 et 2."
         case .invalidMaxTokens: "Le nombre maximal de tokens doit être compris entre 1 et 2 048."
+        case .rustValidationFailed: "La validation Rust de la requête a échoué."
         }
     }
 }
@@ -49,6 +51,14 @@ struct InferenceRequest: Sendable, Equatable {
         }
         guard (1...2_048).contains(maxTokens) else {
             throw InferenceRequestError.invalidMaxTokens
+        }
+        guard RustCoreBridge.validate(
+            model: "local",
+            messages: messages,
+            temperature: temperature,
+            maxTokens: maxTokens
+        ) else {
+            throw InferenceRequestError.rustValidationFailed
         }
         self.messages = messages
         self.temperature = temperature

@@ -14,6 +14,10 @@ targets:
     dependencies:
       - package: SwiftLlama
         product: SwiftLlama
+    preBuildScripts:
+      - name: Build Rust core FFI
+        script: "${SRCROOT}/../scripts/build-rust-ffi.sh"
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.koino.ai
@@ -24,6 +28,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: "${SRCROOT}/../core/include/koino_core.h"
+        LIBRARY_SEARCH_PATHS: "$(inherited) $(BUILT_PRODUCTS_DIR)/rust"
+        OTHER_LDFLAGS: "$(inherited) -lkoino_core"
   KoinoAITests:
     type: bundle.unit-test
     platform: iOS

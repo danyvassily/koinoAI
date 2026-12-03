@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06C7B4059C2CE213670234CB /* RustCoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */; };
 		1068558C4D9834D31571D0F2 /* SwiftLlama in Frameworks */ = {isa = PBXBuildFile; productRef = 4C1EBA827B640D4F7F9DF676 /* SwiftLlama */; };
 		4A139D4541D84DB361123E11 /* HubClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564E120CB051F988A13407D8 /* HubClientTests.swift */; };
 		585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CBA21213C20F84C329AD03 /* LocalChatView.swift */; };
@@ -42,6 +43,7 @@
 		38122E9894393F82F4DC6222 /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
 		564E120CB051F988A13407D8 /* HubClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClientTests.swift; sourceTree = "<group>"; };
 		577987AD71B94F49EE1A1E8A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCoreBridge.swift; sourceTree = "<group>"; };
 		68CBA21213C20F84C329AD03 /* LocalChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalChatView.swift; sourceTree = "<group>"; };
 		7520A81A56B36481F4DAA41D /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
 		8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPathsTests.swift; sourceTree = "<group>"; };
@@ -84,6 +86,7 @@
 				F1E628F972B53F72142AA9F5 /* LibraryView.swift */,
 				68CBA21213C20F84C329AD03 /* LocalChatView.swift */,
 				A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */,
+				58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */,
 				C55C9A22C0536AAC80C1592A /* ServerClient.swift */,
 				CD8981DAADF1C4B38DC7F679 /* ServerView.swift */,
 				577987AD71B94F49EE1A1E8A /* SettingsView.swift */,
@@ -118,6 +121,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = F1397A484A9CD1578D8ABB9E /* Build configuration list for PBXNativeTarget "KoinoAI" */;
 			buildPhases = (
+				21DD7C4B535E9406BE15E886 /* Build Rust core FFI */,
 				267D34E1F8FA3CB7499794A6 /* Sources */,
 				F1FED457C755964A5D21997C /* Frameworks */,
 			);
@@ -185,6 +189,28 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		21DD7C4B535E9406BE15E886 /* Build Rust core FFI */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust core FFI";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "${SRCROOT}/../scripts/build-rust-ffi.sh";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		267D34E1F8FA3CB7499794A6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -197,6 +223,7 @@
 				F26E92094CD889625945CA1A /* LibraryView.swift in Sources */,
 				585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */,
 				E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */,
+				06C7B4059C2CE213670234CB /* RustCoreBridge.swift in Sources */,
 				AC6A2308AB9FF1DFF5F073BC /* ServerClient.swift in Sources */,
 				E24FAFB771A2A0B6A7BCC067 /* ServerView.swift in Sources */,
 				AA0D2D6AEA508A93CA714C72 /* SettingsView.swift in Sources */,
@@ -256,8 +283,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)/rust";
+				OTHER_LDFLAGS = "$(inherited) -lkoino_core";
 				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "${SRCROOT}/../core/include/koino_core.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -350,8 +380,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)/rust";
+				OTHER_LDFLAGS = "$(inherited) -lkoino_core";
 				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "${SRCROOT}/../core/include/koino_core.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

@@ -2,14 +2,14 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `478c5e1` (`Record download resume progress`), poussé sur `origin/main`.
+Dernier commit distant observé : mise à jour après validation du lot FFI en cours.
 
 ## État actuel
 
 - Documentation de cadrage lue intégralement : `AGENTS.md`, `README.md`, `docs/SPECIFICATIONS.md`, `docs/ROADMAP.md`.
 - Cartographie initiale du dépôt effectuée dans `docs/codebase/`.
 - Rust disponible : Cargo/rustc 1.94.1. Xcode disponible : 27.2 (build 27B52). Swift : 6.4.2.
-- `cargo test --all-features` : 13 tests réussis après résolution des dépendances.
+- `cargo test --all-features` : 17 tests réussis après ajout du contrat FFI.
 - `cargo fmt --check` : corrigé localement par `cargo fmt`.
 - `cargo clippy --all-targets --all-features -- -D warnings` : 0 erreur.
 - Smoke HTTP du binaire Rust : `/health` 200, `/v1/models` authentifié 200, chat stream valide 503 honnête `engine_unavailable`; serveur arrêté proprement.
@@ -27,14 +27,15 @@ Dernier commit distant observé : `478c5e1` (`Record download resume progress`),
 - Exécution XCTest simulateur : non exécutée; CoreSimulator renvoie `Connection refused` et aucun runtime/device disponible sur cet hôte.
 - Inference réelle dans le serveur Rust : non connectée. La frontière `InferenceEngine` et la conversion `EngineRequest` existent, mais le binaire de production utilise encore `NoEngine` et retourne 503 par conception.
 - Inference locale SwiftLlama : contrat `LocalInferenceEngine` ajouté autour du vrai `LlamaService` pour `load`, `unload`, `stream`, `cancel` et les capacités; le chemin compile et lie l’artefact llama.cpp/Metal vérifié, mais aucune génération sur appareil n’est encore validée.
+- FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et les callbacks C sont testés côté Rust. Le callback SwiftLlama n’est pas encore enregistré dans le serveur Rust.
 
 ## Étape en cours
 
-**Lot 11 — reprise des téléchargements HF.** Validé par compilation `iphoneos` et `build-for-testing` simulateur après ajout des resume data persistées et du chemin de relance. La reprise foreground n’est pas déclarée exécutée sur appareil; Tailscale, lifecycle background et tests réseau restent bloqués par l’environnement.
+**Lot 12 — première frontière FFI Swift/Rust.** Validé par 17 tests Rust, compilation statique pour `aarch64-apple-ios`, `aarch64-apple-ios-sim` et `x86_64-apple-ios`, build iPhoneOS et `build-for-testing` simulateur arm64/x86_64. La génération réelle et l’exécution XCTest restent non déclarées sans appareil/runtime.
 
 ## À faire ensuite, dans l’ordre
 
-1. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
+1. Enregistrer le callback SwiftLlama dans le gateway FFI, avec annulation/backpressure et ownership explicites.
 2. Ajouter Tailscale, lifecycle serveur et tests réseau sur appareil.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
 4. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
