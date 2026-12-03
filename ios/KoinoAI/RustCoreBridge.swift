@@ -84,10 +84,55 @@ enum RustCoreBridgeError: LocalizedError, Equatable {
     }
 }
 
+final class RustCoreServer: @unchecked Sendable {
+    private let owner: RustLlamaEngineBridge
+    private var handle: OpaquePointer?
+
+    init(
+        owner: RustLlamaEngineBridge,
+        bindAddress: String,
+        apiToken: String,
+        modelID: String
+    ) throws {
+        let callbacks = owner.callbacks
+        let handle = bindAddress.withCString { bindPointer in
+            apiToken.withCString { tokenPointer in
+                modelID.withCString { modelPointer in
+                    koino_core_server_start(callbacks, bindPointer, tokenPointer, modelPointer)
+                }
+            }
+        }
+        guard let handle else { throw RustCoreBridgeError.unavailable }
+        self.owner = owner
+        self.handle = handle
+    }
+
+    var port: Int {
+        guard let handle else { return 0 }
+        return Int(koino_core_server_port(handle))
+    }
+
+    var isRunning: Bool {
+        guard let handle else { return false }
+        return koino_core_server_is_running(handle)
+    }
+
+    func stop() {
+        guard let handle else { return }
+        koino_core_server_stop(handle)
+        self.handle = nil
+    }
+
+    deinit {
+        stop()
+    }
+}
+
 final class RustLlamaEngineBridge: @unchecked Sendable {
     private final class CallbackContext: @unchecked Sendable {
         let service: LlamaService
         private let lock = NSLock()
+        private let generationLock = NSLock()
         private var cancelled = false
 
         init(service: LlamaService) {
@@ -104,6 +149,12 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
 
         func cancel() {
             lock.withLock { cancelled = true }
+        }
+
+        func withGenerationLock<T>(_ body: () -> T) -> T {
+            generationLock.lock()
+            defer { generationLock.unlock() }
+            return body()
         }
     }
 
@@ -149,6 +200,14 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
 
     private let callbackContext: CallbackContext
     private let handle: OpaquePointer
+
+    fileprivate var callbacks: KoinoCoreCallbacks {
+        KoinoCoreCallbacks(
+            context: Unmanaged.passUnretained(callbackContext).toOpaque(),
+            is_ready: Self.isReadyCallback,
+            complete: Self.completeCallback
+        )
+    }
 
     init(service: LlamaService) throws {
         let callbackContext = CallbackContext(service: service)
@@ -213,6 +272,19 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
         Task { await callbackContext.service.stopCompletion() }
     }
 
+    func startServer(
+        bindAddress: String = "127.0.0.1:0",
+        apiToken: String,
+        modelID: String = "local"
+    ) throws -> RustCoreServer {
+        try RustCoreServer(
+            owner: self,
+            bindAddress: bindAddress,
+            apiToken: apiToken,
+            modelID: modelID
+        )
+    }
+
     private static let isReadyCallback: KoinoCoreIsReadyFn = { context in
         guard let context else { return false }
         let callbackContext = Unmanaged<CallbackContext>.fromOpaque(context).takeUnretainedValue()
@@ -228,48 +300,50 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
     private static let completeCallback: KoinoCoreCompleteFn = { context, request, emit, emitContext in
         guard let context, let request, let emit else { return RustCoreStatus.invalidArgument }
         let callbackContext = Unmanaged<CallbackContext>.fromOpaque(context).takeUnretainedValue()
-        guard !callbackContext.isCancelled else { return RustCoreStatus.cancelled }
+        return callbackContext.withGenerationLock {
+            guard !callbackContext.isCancelled else { return RustCoreStatus.cancelled }
 
-        let rawRequest = request.pointee
-        guard let messages = makeMessages(from: rawRequest) else {
-            return RustCoreStatus.invalidArgument
-        }
-        let result = ResultBox()
-        let semaphore = DispatchSemaphore(value: 0)
-        Task {
-            defer { semaphore.signal() }
-            do {
-                let stream = try await callbackContext.service.streamCompletion(
-                    of: messages,
-                    samplingConfig: .init(temperature: rawRequest.temperature, seed: rawRequest.seed)
-                )
-                for try await fragment in stream {
-                    guard !callbackContext.isCancelled else {
-                        await callbackContext.service.stopCompletion()
-                        result.set(RustCoreStatus.cancelled)
-                        return
-                    }
-                    let bytes = Array(fragment.utf8)
-                    let keepGoing = bytes.withUnsafeBufferPointer { buffer in
-                        emit(
-                            emitContext,
-                            buffer.baseAddress,
-                            buffer.count
-                        )
-                    }
-                    guard keepGoing else {
-                        await callbackContext.service.stopCompletion()
-                        result.set(RustCoreStatus.cancelled)
-                        return
-                    }
-                }
-                result.set(RustCoreStatus.ok)
-            } catch {
-                result.set(RustCoreStatus.engineFailed)
+            let rawRequest = request.pointee
+            guard let messages = makeMessages(from: rawRequest) else {
+                return RustCoreStatus.invalidArgument
             }
+            let result = ResultBox()
+            let semaphore = DispatchSemaphore(value: 0)
+            Task {
+                defer { semaphore.signal() }
+                do {
+                    let stream = try await callbackContext.service.streamCompletion(
+                        of: messages,
+                        samplingConfig: .init(temperature: rawRequest.temperature, seed: rawRequest.seed)
+                    )
+                    for try await fragment in stream {
+                        guard !callbackContext.isCancelled else {
+                            await callbackContext.service.stopCompletion()
+                            result.set(RustCoreStatus.cancelled)
+                            return
+                        }
+                        let bytes = Array(fragment.utf8)
+                        let keepGoing = bytes.withUnsafeBufferPointer { buffer in
+                            emit(
+                                emitContext,
+                                buffer.baseAddress,
+                                buffer.count
+                            )
+                        }
+                        guard keepGoing else {
+                            await callbackContext.service.stopCompletion()
+                            result.set(RustCoreStatus.cancelled)
+                            return
+                        }
+                    }
+                    result.set(RustCoreStatus.ok)
+                } catch {
+                    result.set(RustCoreStatus.engineFailed)
+                }
+            }
+            semaphore.wait()
+            return result.result
         }
-        semaphore.wait()
-        return result.result
     }
 
     private static func makeMessages(from request: KoinoCoreRequest) -> [LlamaChatMessage]? {

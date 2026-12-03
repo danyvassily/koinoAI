@@ -40,6 +40,7 @@ pub type KoinoCoreComplete = unsafe extern "C" fn(
 ) -> i32;
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct KoinoCoreCallbacks {
     pub context: *mut c_void,
     pub is_ready: Option<KoinoCoreIsReady>,

@@ -63,6 +63,18 @@ int32_t koino_core_engine_complete(
     void *emit_context
 );
 
+typedef struct KoinoCoreServer KoinoCoreServer;
+
+KoinoCoreServer *koino_core_server_start(
+    KoinoCoreCallbacks callbacks,
+    const char *bind_address,
+    const char *api_token,
+    const char *model_id
+);
+bool koino_core_server_is_running(const KoinoCoreServer *server);
+uint16_t koino_core_server_port(const KoinoCoreServer *server);
+void koino_core_server_stop(KoinoCoreServer *server);
+
 #ifdef __cplusplus
 }
 #endif

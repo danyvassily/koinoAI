@@ -110,6 +110,7 @@ actor LocalInferenceEngine {
     private var loadedModel: LoadedModel?
     private var service: LlamaService?
     private var rustBridge: RustLlamaEngineBridge?
+    private var localServer: RustCoreServer?
     private var serviceMaxOutputTokens: UInt32?
     private var activeGeneration: UUID?
 
@@ -128,6 +129,8 @@ actor LocalInferenceEngine {
             return loadedModel.capabilities
         }
         guard activeGeneration == nil else { throw LocalInferenceError.busy }
+        localServer?.stop()
+        localServer = nil
 
         let capabilities = InferenceCapabilities(
             contextTokenLimit: 2_048,
@@ -195,7 +198,30 @@ actor LocalInferenceEngine {
         activeGeneration = nil
     }
 
+    func startServer(
+        modelURL: URL,
+        useGPU: Bool,
+        apiToken: String,
+        modelID: String = "local"
+    ) throws -> Int {
+        if let localServer, localServer.isRunning {
+            return localServer.port
+        }
+        _ = try load(modelURL: modelURL, useGPU: useGPU)
+        guard let rustBridge else { throw LocalInferenceError.notLoaded }
+        let server = try rustBridge.startServer(apiToken: apiToken, modelID: modelID)
+        localServer = server
+        return server.port
+    }
+
+    func stopServer() {
+        localServer?.stop()
+        localServer = nil
+    }
+
     func unload() async {
+        localServer?.stop()
+        localServer = nil
         rustBridge?.cancel()
         await service?.stopCompletion()
         rustBridge = nil

@@ -6,7 +6,7 @@
 
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
-| high | Rust API has no production inference implementation and returns 503 for chat | `core/src/lib.rs`, `core/src/ffi.rs` | Product MVP cannot serve a model | Register the C callback gateway with SwiftLlama and connect server lifecycle; keep 503 only when no model is loaded. |
+| high | Standalone Rust API still has no production inference implementation and returns 503 for chat | `core/src/main.rs`, `core/src/lib.rs` | Desktop process cannot serve a model; embedded iOS server is separate | Share the embedded callback server lifecycle with the standalone runtime only if platform ownership is explicit; keep 503 when no model is loaded. |
 | high | iOS app has no physical-device/runtime inference verification | `ios/README.md`, `PROGRESS.md` | Metal generation or lifecycle issues may remain hidden | Run XCTest and a real GGUF generation smoke test on target hardware. |
 | high | Swift and Rust chat path has no runtime/device evidence | `ServerClient.swift`, `ServerView.swift`, `core/src/main.rs` | Compiled transport may still fail on ATS, network reachability or a real engine | Run authenticated chat/SSE integration tests against a ready host and a physical device. |
 | medium | GGUF validation does not inspect the complete tensor index or runtime compatibility | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse tensor metadata and verify the selected runtime architecture before publication. |
@@ -18,7 +18,7 @@
 
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |-----------|---------------|-------|-----------------|---------------|
-| Rust HTTP engine callback is not yet connected to the iOS server lifecycle | The C ABI is linked and the local SwiftLlama callback context exists, but the desktop/HTTP runtime still constructs `NoEngine` | `core/src/main.rs`, `core/src/lib.rs`, `ios/KoinoAI/RustCoreBridge.swift` | Remote API remains 503 and cannot serve the iOS-loaded model | Define ownership for an embedded server and connect callback cancellation/backpressure before exposing HTTP inference. |
+| Embedded server lifecycle is tied to Local Chat | The iOS server now shares SwiftLlama callbacks but is stopped when the view disappears | `ios/KoinoAI/LocalChatView.swift`, `ios/KoinoAI/InferenceEngine.swift` | A background or remote client loses service unexpectedly | Move ownership to an app-level coordinator after device lifecycle and memory behavior are verified. |
 | No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
 | No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
 

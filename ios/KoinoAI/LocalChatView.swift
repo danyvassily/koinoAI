@@ -10,6 +10,8 @@ struct LocalChatView: View {
     @State private var useGPU = true
     @State private var capabilities: InferenceCapabilities?
     @State private var engine = LocalInferenceEngine()
+    @State private var localServerPort: Int?
+    @State private var localServerError: String?
 
     var body: some View {
         NavigationStack {
@@ -42,6 +44,22 @@ struct LocalChatView: View {
                 Section("Réponse locale") {
                     if let error { Text(error).foregroundStyle(.red) }
                     Text(answer.isEmpty ? "Aucune réponse" : answer).textSelection(.enabled)
+                }
+                Section("Serveur Rust local") {
+                    if let localServerPort {
+                        Label("Disponible sur http://127.0.0.1:\(localServerPort)", systemImage: "checkmark.circle")
+                            .foregroundStyle(.green)
+                        Button("Arrêter le serveur", role: .destructive) { stopLocalServer() }
+                    } else {
+                        Button("Démarrer le serveur local") { startLocalServer() }
+                            .disabled(selectedID.isEmpty || generation != nil)
+                        Text("Le token doit être enregistré dans l’onglet Serveur. Le serveur s’arrête quand cette vue disparaît.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let localServerError {
+                        Text(localServerError).foregroundStyle(.red)
+                    }
                 }
             }
             .navigationTitle("Chat local")
@@ -86,11 +104,39 @@ struct LocalChatView: View {
         Task { await engine.cancel() }
     }
 
+    @MainActor private func startLocalServer() {
+        guard let model = store.models.first(where: { $0.id == selectedID }),
+              let url = store.weightsURL(for: model) else { return }
+        guard let token = try? ServerTokenStore().read(), !token.isEmpty else {
+            localServerError = ServerClientError.missingToken.localizedDescription
+            return
+        }
+        localServerError = nil
+        let gpu = useGPU
+        Task {
+            do {
+                let port = try await engine.startServer(modelURL: url, useGPU: gpu, apiToken: token)
+                localServerPort = port
+            } catch {
+                localServerError = error.localizedDescription
+            }
+        }
+    }
+
+    @MainActor private func stopLocalServer() {
+        Task {
+            await engine.stopServer()
+            localServerPort = nil
+        }
+    }
+
     @MainActor private func shutdown() {
         generation?.cancel()
         Task {
+            await engine.stopServer()
             await engine.cancel()
             await engine.unload()
+            await MainActor.run { localServerPort = nil }
         }
     }
 }
