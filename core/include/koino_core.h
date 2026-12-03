@@ -22,6 +22,7 @@ typedef struct {
     size_t message_count;
     float temperature;
     uint32_t max_tokens;
+    uint32_t seed;
 } KoinoCoreRequest;
 
 typedef bool (*KoinoCoreIsReadyFn)(void *context);

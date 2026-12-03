@@ -32,4 +32,22 @@ final class InferenceEngineTests: XCTestCase {
         XCTAssertEqual(request.maxTokens, 128)
         XCTAssertEqual(request.seed, 7)
     }
+
+    func testRustBridgeAcceptsValidatedRequest() {
+        XCTAssertTrue(RustCoreBridge.validate(
+            model: "local",
+            messages: [.init(role: .user, content: "hello")],
+            temperature: 0.7,
+            maxTokens: 128
+        ))
+    }
+
+    func testRustBridgeRejectsEmptyContent() {
+        XCTAssertFalse(RustCoreBridge.validate(
+            model: "local",
+            messages: [.init(role: .user, content: "")],
+            temperature: 0.7,
+            maxTokens: 128
+        ))
+    }
 }

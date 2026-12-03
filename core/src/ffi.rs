@@ -26,6 +26,7 @@ pub struct KoinoCoreRequest {
     pub message_count: usize,
     pub temperature: f32,
     pub max_tokens: u32,
+    pub seed: u32,
 }
 
 pub type KoinoCoreIsReady = unsafe extern "C" fn(context: *mut c_void) -> bool;
@@ -207,6 +208,7 @@ mod tests {
                 message_count: messages.len(),
                 temperature: 0.7,
                 max_tokens: 128,
+                seed: 42,
             };
             Self {
                 _model: model,

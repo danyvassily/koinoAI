@@ -18,7 +18,7 @@
 
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |-----------|---------------|-------|-----------------|---------------|
-| Rust engine callback is not yet connected to SwiftLlama | The C ABI is linked and validates requests, but no production callback context is registered | `core/include/koino_core.h`, `core/src/ffi.rs`, `ios/KoinoAI/RustCoreBridge.swift` | API remains 503 and cannot serve a model | Add an owned Swift callback context with cancellation/backpressure, then connect it to the Rust server lifecycle. |
+| Rust HTTP engine callback is not yet connected to the iOS server lifecycle | The C ABI is linked and the local SwiftLlama callback context exists, but the desktop/HTTP runtime still constructs `NoEngine` | `core/src/main.rs`, `core/src/lib.rs`, `ios/KoinoAI/RustCoreBridge.swift` | Remote API remains 503 and cannot serve the iOS-loaded model | Define ownership for an embedded server and connect callback cancellation/backpressure before exposing HTTP inference. |
 | No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
 | No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
 

@@ -109,6 +109,7 @@ actor LocalInferenceEngine {
 
     private var loadedModel: LoadedModel?
     private var service: LlamaService?
+    private var rustBridge: RustLlamaEngineBridge?
     private var serviceMaxOutputTokens: UInt32?
     private var activeGeneration: UUID?
 
@@ -134,10 +135,12 @@ actor LocalInferenceEngine {
             supportsStreaming: true,
             supportsGPU: useGPU
         )
-        service = LlamaService(
+        let service = LlamaService(
             modelUrl: modelURL,
             config: .init(batchSize: 128, maxTokenCount: maxOutputTokens, useGPU: useGPU)
         )
+        rustBridge = try RustLlamaEngineBridge(service: service)
+        self.service = service
         serviceMaxOutputTokens = maxOutputTokens
         loadedModel = LoadedModel(url: modelURL, useGPU: useGPU, capabilities: capabilities)
         return capabilities
@@ -150,26 +153,20 @@ actor LocalInferenceEngine {
             throw InferenceRequestError.invalidMaxTokens
         }
         if serviceMaxOutputTokens != request.maxTokens {
-            service = LlamaService(
+            let service = LlamaService(
                 modelUrl: loadedModel.url,
                 config: .init(batchSize: 128, maxTokenCount: request.maxTokens, useGPU: loadedModel.useGPU)
             )
+            rustBridge = try RustLlamaEngineBridge(service: service)
+            self.service = service
             serviceMaxOutputTokens = request.maxTokens
         }
-        guard let service else { throw LocalInferenceError.notLoaded }
+        guard let rustBridge else { throw LocalInferenceError.notLoaded }
+        let bridge = rustBridge
         let generationID = UUID()
         activeGeneration = generationID
 
-        let upstream: AsyncThrowingStream<String, Error>
-        do {
-            upstream = try await service.streamCompletion(
-                of: request.llamaMessages,
-                samplingConfig: .init(temperature: request.temperature, seed: request.seed)
-            )
-        } catch {
-            activeGeneration = nil
-            throw error
-        }
+        let upstream = bridge.stream(request)
 
         return AsyncThrowingStream { continuation in
             let forwardingTask = Task {
@@ -186,21 +183,22 @@ actor LocalInferenceEngine {
             }
             continuation.onTermination = { @Sendable _ in
                 forwardingTask.cancel()
-                Task {
-                    await service.stopCompletion()
-                    await self.finishGeneration(generationID)
-                }
+                bridge.cancel()
+                Task { await self.finishGeneration(generationID) }
             }
         }
     }
 
     func cancel() async {
+        rustBridge?.cancel()
         await service?.stopCompletion()
         activeGeneration = nil
     }
 
     func unload() async {
+        rustBridge?.cancel()
         await service?.stopCompletion()
+        rustBridge = nil
         service = nil
         serviceMaxOutputTokens = nil
         loadedModel = nil
