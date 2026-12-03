@@ -2,14 +2,14 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `f18042f` (`Persist Hugging Face download resumes`), poussé sur `origin/main`.
+Dernier commit distant observé : `478c5e1` (`Record download resume progress`), poussé sur `origin/main`.
 
 ## État actuel
 
 - Documentation de cadrage lue intégralement : `AGENTS.md`, `README.md`, `docs/SPECIFICATIONS.md`, `docs/ROADMAP.md`.
 - Cartographie initiale du dépôt effectuée dans `docs/codebase/`.
 - Rust disponible : Cargo/rustc 1.94.1. Xcode disponible : 27.2 (build 27B52). Swift : 6.4.2.
-- `cargo test` : 10 tests réussis après résolution des dépendances.
+- `cargo test --all-features` : 13 tests réussis après résolution des dépendances.
 - `cargo fmt --check` : corrigé localement par `cargo fmt`.
 - `cargo clippy --all-targets --all-features -- -D warnings` : 0 erreur.
 - Smoke HTTP du binaire Rust : `/health` 200, `/v1/models` authentifié 200, chat stream valide 503 honnête `engine_unavailable`; serveur arrêté proprement.
