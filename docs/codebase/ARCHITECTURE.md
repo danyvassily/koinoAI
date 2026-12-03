@@ -17,7 +17,7 @@
 [Rust main] -> [Axum router] -> [auth + request validation] -> [503 until engine]
 ```
 
-The iOS explorer searches and loads repository metadata through `HubClient`. A selected GGUF is downloaded to a staging directory, header-checked and atomically published by `ModelStore`. `LocalChatView` passes the published path to `LlamaService` and appends streamed fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract and returns service unavailable because no engine is connected.
+The iOS explorer searches and loads repository metadata through `HubClient`, requesting blob metadata when inspecting a repository. A selected non-gated GGUF is downloaded with an optional Keychain token to a staging directory, checked for GGUF magic, catalog size and SHA-256 when available, then atomically published by `ModelStore`. `LocalChatView` passes the published path to `LlamaService` and appends streamed fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract and returns service unavailable because no engine is connected.
 
 ### 3) Layer/Module Responsibilities
 
@@ -41,7 +41,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`. A s
 ### 5) Known Architectural Risks
 
 - The Swift inference path and Rust HTTP path are disconnected, so the app cannot yet serve a real request through the documented OpenAI-compatible API.
-- Model validation only checks the four-byte GGUF magic, not metadata, architecture, size or checksum.
+- Model validation checks magic, catalog size and SHA-256 when Hugging Face supplies them, but does not yet parse complete GGUF metadata or verify architecture compatibility.
 - `ModelStore` uses a default foreground `URLSession` and has no persisted resume/recovery state.
 - Physical-device execution and runtime inference remain unverified even though the generated iOS project and simulator test bundle compile.
 

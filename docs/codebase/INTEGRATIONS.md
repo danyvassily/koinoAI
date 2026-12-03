@@ -6,7 +6,7 @@
 
 | System | Type (API/DB/Queue/etc) | Purpose | Auth model | Criticality | Evidence |
 |--------|---------------------------|---------|------------|-------------|----------|
-| Hugging Face Hub | HTTPS API/download | Search models, inspect files and download pinned GGUF weights | Public requests currently; HF token not implemented | high | `ios/KoinoAI/HubClient.swift`, `ModelStore.swift` |
+| Hugging Face Hub | HTTPS API/download | Search models, inspect blob metadata and download pinned GGUF weights | Public requests or optional read token from Keychain; gated downloads are detected and blocked | high | `ios/KoinoAI/HubClient.swift`, `ModelStore.swift`, `SettingsView.swift` |
 | SwiftLlama | Swift Package/native runtime | Local GGUF generation | Package dependency, no app credential | high | `ios/project.yml`, `LocalChatView.swift` |
 | crates.io | Cargo registry | Resolve Rust dependencies at build time | Cargo/network | medium | `core/Cargo.toml`, generated `core/Cargo.lock` |
 | Tailscale | `[TODO]` private network integration | Required by specification, not implemented | `[TODO]` | high | `docs/SPECIFICATIONS.md` |
@@ -16,18 +16,18 @@
 | Store | Role | Access layer | Key risk | Evidence |
 |-------|------|--------------|----------|----------|
 | Application Support/KoinoModels | Installed GGUF and metadata | `ModelStore` | Large files, incomplete recovery and no quota | `ios/KoinoAI/ModelStore.swift` |
-| Keychain | Intended token storage | Not implemented | Secrets would lack secure persistence | `docs/SPECIFICATIONS.md` |
+| Keychain | Hugging Face read-token storage | `HFTokenStore` | Token lifecycle and rotation UX are minimal | `ios/KoinoAI/ModelStore.swift`, `SettingsView.swift` |
 | SQLite/SwiftData | Intended metadata option | Not implemented | Library metadata is currently JSON files | `docs/SPECIFICATIONS.md`, `ModelStore.swift` |
 
 ### 3) Secrets and Credentials Handling
 
-- Credential sources: `KOINO_API_KEY` environment variable for the desktop Rust binary; no iOS Keychain implementation.
+- Credential sources: `KOINO_API_KEY` environment variable for the desktop Rust binary; optional Hugging Face read token in the iOS Keychain.
 - Hardcoding checks: no committed secret or weight was found by the initial tree and `.gitignore`; runtime credential audit is `[TODO]`.
 - Rotation or lifecycle notes: Rust accepts one process-start token; rotation is `[TODO]`.
 
 ### 4) Reliability and Failure Behavior
 
-- Retry/backoff behavior: none in `HubClient` or `ModelStore`.
+- Retry/backoff behavior: none in `HubClient` or `ModelStore`; integrity failures fail before publication.
 - Timeout policy: `HubClient` sets a 30-second request timeout; download timeout/resume policy is `[TODO]`.
 - Circuit-breaker or fallback behavior: none; Tailscale/failover are `[TODO]`.
 
@@ -35,7 +35,7 @@
 
 - Logging around external calls: no structured integration logging is present.
 - Metrics/tracing coverage: none; dashboard metrics are `[TODO]`.
-- Missing visibility gaps: download recovery, HF status, engine state, queue, thermal state, TTFT and tokens/s are not exposed by the current integration layer.
+- Missing visibility gaps: download recovery, license-acceptance state, engine state, queue, thermal state, TTFT and tokens/s are not exposed by the current integration layer.
 
 ### 6) Evidence
 

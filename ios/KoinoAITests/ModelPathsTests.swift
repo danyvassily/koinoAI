@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import KoinoAI
 
 final class ModelPathsTests: XCTestCase {
@@ -35,5 +36,16 @@ final class ModelPathsTests: XCTestCase {
         XCTAssertThrowsError(try ModelPaths.validateGGUF(url))
         try Data("GGUF".utf8).write(to: url)
         XCTAssertNoThrow(try ModelPaths.validateGGUF(url))
+    }
+
+    func testSizeAndChecksumValidation() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let data = Data("GGUF payload".utf8)
+        try data.write(to: url)
+        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        XCTAssertNoThrow(try ModelPaths.validateGGUF(url, expectedBytes: Int64(data.count), expectedSHA256: digest))
+        XCTAssertThrowsError(try ModelPaths.validateGGUF(url, expectedBytes: Int64(data.count + 1)))
+        XCTAssertThrowsError(try ModelPaths.validateGGUF(url, expectedSHA256: String(repeating: "0", count: 64)))
     }
 }

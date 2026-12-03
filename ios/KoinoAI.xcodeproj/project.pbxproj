@@ -12,6 +12,7 @@
 		585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CBA21213C20F84C329AD03 /* LocalChatView.swift */; };
 		8B1BE288D7F8405360A7E3A7 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38122E9894393F82F4DC6222 /* HubClient.swift */; };
 		A4B267170AE7E5845D08EF6C /* ModelPathsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */; };
+		AA0D2D6AEA508A93CA714C72 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577987AD71B94F49EE1A1E8A /* SettingsView.swift */; };
 		B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */; };
 		E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */; };
 		E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7520A81A56B36481F4DAA41D /* ExplorerView.swift */; };
@@ -34,6 +35,7 @@
 		37632BE0697B1A65573123E0 /* KoinoAI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KoinoAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		38122E9894393F82F4DC6222 /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
 		564E120CB051F988A13407D8 /* HubClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClientTests.swift; sourceTree = "<group>"; };
+		577987AD71B94F49EE1A1E8A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		68CBA21213C20F84C329AD03 /* LocalChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalChatView.swift; sourceTree = "<group>"; };
 		7520A81A56B36481F4DAA41D /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
 		8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPathsTests.swift; sourceTree = "<group>"; };
@@ -71,6 +73,7 @@
 				F1E628F972B53F72142AA9F5 /* LibraryView.swift */,
 				68CBA21213C20F84C329AD03 /* LocalChatView.swift */,
 				A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */,
+				577987AD71B94F49EE1A1E8A /* SettingsView.swift */,
 			);
 			path = KoinoAI;
 			sourceTree = "<group>";
@@ -178,6 +181,7 @@
 				F26E92094CD889625945CA1A /* LibraryView.swift in Sources */,
 				585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */,
 				E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */,
+				AA0D2D6AEA508A93CA714C72 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

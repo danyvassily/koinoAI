@@ -6,18 +6,52 @@ struct HubModel: Decodable, Identifiable, Sendable {
     let likes: Int?
     let tags: [String]?
     let pipeline_tag: String?
+    let gated: HubGatedStatus?
     var isGGUFCandidate: Bool { tags?.contains("gguf") == true }
+    var requiresLicenseAcceptance: Bool { gated?.isGated == true }
+}
+
+enum HubGatedStatus: Decodable, Sendable {
+    case boolean(Bool)
+    case mode(String)
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let value = try? container.decode(Bool.self) {
+            self = .boolean(value)
+        } else {
+            self = .mode(try container.decode(String.self))
+        }
+    }
+
+    var isGated: Bool {
+        switch self {
+        case .boolean(let value): value
+        case .mode: true
+        }
+    }
+}
+
+struct HubLFS: Decodable, Sendable {
+    let sha256: String?
+    let size: Int64?
 }
 
 struct HubFile: Decodable, Identifiable, Sendable {
     let rfilename: String
+    let size: Int64?
+    let sha: String?
+    let lfs: HubLFS?
     var id: String { rfilename }
     var isGGUF: Bool { rfilename.lowercased().hasSuffix(".gguf") }
+    var expectedBytes: Int64? { lfs?.size ?? size }
+    var expectedSHA256: String? { lfs?.sha256 }
 }
 
 struct HubDetail: Decodable, Sendable {
     let id: String
     let sha: String?
+    let gated: HubGatedStatus?
     let siblings: [HubFile]?
 }
 
@@ -56,15 +90,25 @@ struct HubClient: Sendable {
         try await get(Self.searchURL(query: query, ggufOnly: ggufOnly))
     }
 
-    func detail(_ id: String) async throws -> HubDetail {
+    static func detailURL(_ id: String) throws -> URL {
         let parts = id.split(separator: "/", omittingEmptySubsequences: false)
         guard (1...2).contains(parts.count), parts.allSatisfy({
             !$0.isEmpty && $0 != "." && $0 != ".." &&
             $0.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || [45, 46, 95].contains($0) }
         }) else { throw HubError.invalidURL }
-        guard let url = URL(string: "https://huggingface.co/api/models/" + id) else {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "huggingface.co"
+        components.path = "/api/models/" + id
+        components.queryItems = [.init(name: "blobs", value: "true")]
+        guard let url = components.url else {
             throw HubError.invalidURL
         }
+        return url
+    }
+
+    func detail(_ id: String) async throws -> HubDetail {
+        let url = try Self.detailURL(id)
         return try await get(url)
     }
 

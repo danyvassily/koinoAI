@@ -15,6 +15,7 @@ struct KoinoAIApp: App {
                         description: Text("Le moteur d’inférence et le pont Rust/iOS ne sont pas encore connectés."))
                     .navigationTitle("Serveur")
                 }.tabItem { Label("Serveur", systemImage: "server.rack") }
+                SettingsView().tabItem { Label("Réglages", systemImage: "gearshape") }
             }
             .environmentObject(store)
         }

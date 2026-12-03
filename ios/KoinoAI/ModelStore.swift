@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import CryptoKit
+import Security
 
 struct InstalledModel: Codable, Identifiable {
     let id: String
@@ -11,15 +12,104 @@ struct InstalledModel: Codable, Identifiable {
 }
 
 enum ModelStorageError: LocalizedError {
-    case invalidPath, invalidRevision, invalidFile, alreadyInstalled, busy
+    case invalidPath, invalidRevision, invalidFile, sizeMismatch, checksumMismatch, alreadyInstalled, busy
     var errorDescription: String? {
         switch self {
         case .invalidPath: return "Chemin de modèle invalide."
         case .invalidRevision: return "Révision Git invalide."
         case .invalidFile: return "Le fichier reçu n’est pas un GGUF valide."
+        case .sizeMismatch: return "La taille du fichier reçu ne correspond pas au catalogue."
+        case .checksumMismatch: return "Le checksum SHA-256 du fichier reçu est invalide."
         case .alreadyInstalled: return "Ce modèle est déjà installé."
         case .busy: return "Un téléchargement est déjà en cours."
         }
+    }
+}
+
+struct HFTokenStore: Sendable {
+    private static let service = "studio.koino.ai.huggingface"
+    private static let account = "read-token"
+
+    static func validate(_ token: String) -> String? {
+        let normalized = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        return normalized.isEmpty || normalized.count > 4096 ? nil : normalized
+    }
+
+    func read() throws -> String? {
+        var query = baseQuery
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess else { throw KeychainError.status(status) }
+        guard let data = result as? Data, let token = String(data: data, encoding: .utf8) else {
+            throw KeychainError.invalidData
+        }
+        return token
+    }
+
+    func save(_ token: String) throws {
+        guard let normalized = Self.validate(token), let data = normalized.data(using: .utf8) else {
+            throw KeychainError.invalidToken
+        }
+        let status = SecItemUpdate(baseQuery as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound {
+            var item = baseQuery
+            item[kSecValueData as String] = data
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            let addStatus = SecItemAdd(item as CFDictionary, nil)
+            guard addStatus == errSecSuccess else { throw KeychainError.status(addStatus) }
+        } else if status != errSecSuccess {
+            throw KeychainError.status(status)
+        }
+    }
+
+    func delete() throws {
+        let status = SecItemDelete(baseQuery as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.status(status)
+        }
+    }
+
+    private var baseQuery: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account
+        ]
+    }
+
+    enum KeychainError: LocalizedError {
+        case invalidToken, invalidData, status(OSStatus)
+        var errorDescription: String? {
+            switch self {
+            case .invalidToken: "Le token Hugging Face est vide ou trop long."
+            case .invalidData: "Le token Hugging Face enregistré est illisible."
+            case .status(let status): "Keychain : erreur \(status)."
+            }
+        }
+    }
+}
+
+private final class HFDownloadDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        var redirected = request
+        if !Self.isApprovedHost(request.url?.host) {
+            redirected.setValue(nil, forHTTPHeaderField: "Authorization")
+        }
+        completionHandler(redirected)
+    }
+
+    private static func isApprovedHost(_ host: String?) -> Bool {
+        guard let host else { return false }
+        return host == "huggingface.co" || host.hasSuffix(".huggingface.co")
     }
 }
 
@@ -46,10 +136,25 @@ enum ModelPaths {
         SHA256.hash(data: Data([repository, revision, filename].joined(separator: "\n").utf8))
             .map { String(format: "%02x", $0) }.joined()
     }
-    static func validateGGUF(_ url: URL) throws {
+    static func validateGGUF(_ url: URL, expectedBytes: Int64? = nil, expectedSHA256: String? = nil) throws {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         guard try handle.read(upToCount: 4) == Data("GGUF".utf8) else { throw ModelStorageError.invalidFile }
+        let size = try handle.seekToEnd()
+        if let expectedBytes {
+            guard expectedBytes >= 0, size == UInt64(expectedBytes) else { throw ModelStorageError.sizeMismatch }
+        }
+        if let expectedSHA256 {
+            try handle.seek(toOffset: 0)
+            var hasher = SHA256()
+            while let chunk = try handle.read(upToCount: 1024 * 1024), !chunk.isEmpty {
+                hasher.update(data: chunk)
+            }
+            let actual = hasher.finalize().map { String(format: "%02x", $0) }.joined()
+            guard actual.caseInsensitiveCompare(expectedSHA256) == .orderedSame else {
+                throw ModelStorageError.checksumMismatch
+            }
+        }
     }
 }
 
@@ -64,7 +169,8 @@ final class ModelStore: ObservableObject {
     func unlockModel(_ id: String) { lockedIDs.remove(id) }
     private var task: URLSessionDownloadTask?
     private var observation: NSKeyValueObservation?
-    private let session: URLSession = .init(configuration: .default)
+    private let redirectDelegate = HFDownloadDelegate()
+    private lazy var session: URLSession = .init(configuration: .default, delegate: redirectDelegate, delegateQueue: nil)
     private let root: URL
 
     init() {
@@ -97,7 +203,7 @@ final class ModelStore: ObservableObject {
         } catch { self.error = error.localizedDescription }
     }
 
-    func download(repository: String, revision: String, filename: String) {
+    func download(repository: String, revision: String, filename: String, expectedBytes: Int64? = nil, expectedSHA256: String? = nil) {
         do {
             guard task == nil else { throw ModelStorageError.busy }
             let url = try ModelPaths.downloadURL(repository: repository, revision: revision, filename: filename)
@@ -108,7 +214,11 @@ final class ModelStore: ObservableObject {
             error = nil
             activeFilename = filename
             progress = nil
-            let download = session.downloadTask(with: url) { [weak self] temporary, response, failure in
+            var request = URLRequest(url: url)
+            if let token = try? HFTokenStore().read() {
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
+            let download = session.downloadTask(with: request) { [weak self] temporary, response, failure in
                 // URLSession temporary files must be moved before this callback returns.
                 let result = Result {
                     if let failure { throw failure }
@@ -117,7 +227,7 @@ final class ModelStore: ObservableObject {
                     guard let temporary else { throw ModelStorageError.invalidFile }
                     try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
                     do {
-                        try ModelPaths.validateGGUF(temporary)
+                        try ModelPaths.validateGGUF(temporary, expectedBytes: expectedBytes, expectedSHA256: expectedSHA256)
                         let weights = staging.appendingPathComponent("model.gguf")
                         try FileManager.default.moveItem(at: temporary, to: weights)
                         let size = try weights.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0

@@ -9,8 +9,8 @@
 | high | Rust API has no inference engine and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Define and connect a real engine boundary; keep 503 only when no model is loaded. |
 | high | iOS app has no physical-device/runtime inference verification | `ios/README.md`, `PROGRESS.md` | Metal generation or lifecycle issues may remain hidden | Run XCTest and a real GGUF generation smoke test on target hardware. |
 | high | Swift and Rust paths are disconnected | `LocalChatView.swift`, `core/src/main.rs` | Local chat cannot be exposed through the documented API | Define FFI/API ownership and integration tests. |
-| medium | GGUF validation checks only the magic header | `ModelPaths.validateGGUF` | Invalid/truncated/unsupported files can reach the engine | Add size/hash/metadata validation before publication. |
-| medium | Download has no durable resume/recovery or auth | `ModelStore.swift` | Large downloads can fail or expose gated models incorrectly | Add background/resume state, Keychain token and redirect policy. |
+| medium | GGUF validation does not parse complete metadata or architecture | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse the GGUF metadata and verify the selected runtime architecture before publication. |
+| medium | Download has no durable resume/recovery or license workflow | `ModelStore.swift`, `ExplorerView.swift` | Large downloads can fail; gated models remain unavailable | Add persisted background/resume state and an explicit license-acceptance flow. |
 
 ### 2) Technical Debt
 
@@ -25,7 +25,7 @@
 | Risk | OWASP category (if applicable) | Evidence | Current mitigation | Gap |
 |------|--------------------------------|----------|--------------------|-----|
 | API auth exists only in desktop process and token lifecycle is static | A07 | `core/src/main.rs`, `core/src/lib.rs` | Bearer token and constant-time comparison | Rotation, secure iOS storage and rate limiting are missing. |
-| HF downloads do not support gated auth or redirect/domain policy | A10 | `HubClient.swift`, `ModelStore.swift` | HTTPS, pinned revision and path validation | Token/redirect allow-list, checksum and license acceptance are missing. |
+| HF downloads have partial gated/auth coverage | A10 | `HubClient.swift`, `ModelStore.swift`, `SettingsView.swift` | HTTPS, pinned revision, path validation, optional Keychain token, HF-only redirect authorization and checksum validation | License acceptance, token rotation UX and durable resume/recovery are missing. |
 | Request body is bounded but concurrency/timeout limits are incomplete | A04 | `core/src/lib.rs`, `request.rs` | 128 KiB body and field limits | Per-request timeout, queue and cancellation are missing. |
 
 ### 4) Performance and Scaling Concerns

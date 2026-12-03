@@ -73,6 +73,11 @@ struct ModelDetailView: View {
                 if let sha = detail?.sha { Text(sha).font(.caption.monospaced()) }
                 Text("La compatibilité du moteur reste à vérifier.")
                     .foregroundStyle(.secondary)
+                if detail?.gated?.isGated == true {
+                    Label("Modèle gated : licence à accepter sur Hugging Face avant téléchargement.", systemImage: "lock")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
             }
             if let error = store.error { Text(error).foregroundStyle(.red) }
             if let filename = store.activeFilename {
@@ -94,9 +99,16 @@ struct ModelDetailView: View {
                                 if store.models.contains(where: { $0.id == id }) {
                                     Label("Installé", systemImage: "checkmark.circle").foregroundStyle(.green)
                                 } else {
-                                    Button("Télécharger") {
-                                        store.download(repository: model.id, revision: sha, filename: file.rfilename)
-                                    }.disabled(store.activeFilename != nil)
+                                    if detail.gated?.isGated == true {
+                                        Text("Téléchargement bloqué jusqu’à l’acceptation de la licence.")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    } else {
+                                        Button("Télécharger") {
+                                            store.download(repository: model.id, revision: sha, filename: file.rfilename,
+                                                           expectedBytes: file.expectedBytes, expectedSHA256: file.expectedSHA256)
+                                        }.disabled(store.activeFilename != nil)
+                                    }
                                 }
                             }
                         }
