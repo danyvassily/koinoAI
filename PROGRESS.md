@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `fc9e499` (`Add Swift OpenAI chat streaming client`), poussé sur `origin/main`.
+Dernier commit distant observé : `db34dee` (`Validate GGUF metadata before publication`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -18,6 +18,7 @@ Dernier commit distant observé : `fc9e499` (`Add Swift OpenAI chat streaming cl
 - Build des tests `iphonesimulator` : réussi (`build-for-testing`), incluant les tests XCTest arm64 et x86_64.
 - Connectivité Swift↔Rust : `ServerClient` et `ServerView` appellent `/health`, `/v1/models` et le chat OpenAI/SSE; le token serveur est stocké dans le Keychain. Le binaire accepte `KOINO_BIND_ADDRESS`, avec loopback sécurisé par défaut.
 - Intégration Hugging Face : métadonnées de blobs demandées avec `blobs=true`; taille et SHA-256 LFS vérifiés avant publication quand le catalogue les fournit.
+- Validation GGUF : parse borné de l’en-tête version 2/3, compteurs, types de métadonnées et `general.architecture`; les fixtures XCTest ne se limitent plus au magic de quatre octets.
 - Authentification Hugging Face : token de lecture facultatif dans le Keychain; l’en-tête `Authorization` est supprimé pour toute redirection hors domaine Hugging Face.
 - Modèles gated : détectés et explicitement bloqués tant que le flux d’acceptation de licence n’existe pas.
 - Tests du lot HF : fixtures XCTest pour métadonnées, taille et checksum; compilation du bundle de tests confirmée.
@@ -27,14 +28,14 @@ Dernier commit distant observé : `fc9e499` (`Add Swift OpenAI chat streaming cl
 
 ## Étape en cours
 
-**Lot 8 — chat Swift vers le serveur Rust.** Validé par 13 tests Rust, `cargo fmt --check`, Clippy, build release, smoke HTTP réel, build iPhone et `build-for-testing` simulateur. Swift encode les chat completions, consomme les fragments SSE et annule le flux; aucun moteur prêt ni appareil physique n’est disponible pour déclarer le parcours distant exécuté.
+**Lot 9 — validation GGUF structurée.** Validé par compilation `iphoneos` et `build-for-testing` simulateur après ajout du parseur borné d’en-tête/métadonnées et des fixtures associées. La taille et le SHA-256 restent vérifiés avant publication; l’exécution XCTest, le chargement d’un poids et la génération sur appareil restent à faire.
 
 ## À faire ensuite, dans l’ordre
 
 1. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
 2. Ajouter Tailscale, lifecycle serveur et tests réseau sur appareil.
-3. Ajouter reprise/récupération durable, acceptation de licence et validation complète des métadonnées GGUF.
-5. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
+3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
+4. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
 
 ## Règles de preuve
 
