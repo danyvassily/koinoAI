@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `d10732c` (`Add Rust inference engine boundary`), poussé sur `origin/main`.
+Dernier commit distant observé : `d0ff90d` (`Implement OpenAI streaming boundary`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -26,7 +26,7 @@ Dernier commit distant observé : `d10732c` (`Add Rust inference engine boundary
 
 ## Étape en cours
 
-**Lot 5 — frontière moteur Rust/OpenAI.** Validé par 12 tests Rust, `cargo fmt --check`, Clippy, build release et smoke HTTP réel. `InferenceEngine` convertit les requêtes validées et permet un adaptateur testé, mais la production reste explicitement sans moteur et renvoie 503; le pont Swift/Metal FFI reste à construire.
+**Lot 6 — flux OpenAI/SSE côté Rust.** Validé par 13 tests Rust, `cargo fmt --check`, Clippy, build release et smoke HTTP réel. `InferenceEngine` expose maintenant completion et fragments SSE; l’adaptateur n’existe que dans les tests, tandis que la production reste explicitement sans moteur et renvoie 503; le pont Swift/Metal FFI reste à construire.
 
 ## À faire ensuite, dans l’ordre
 
