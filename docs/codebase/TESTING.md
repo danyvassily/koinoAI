@@ -1,0 +1,52 @@
+# Testing Patterns
+
+## Core Sections (Required)
+
+### 1) Test Stack and Commands
+
+- Primary test framework: Rust built-in test harness and XCTest (Swift version not separately pinned).
+- Assertion/mocking tools: Rust `assert!`; XCTest assertions; no network mocking dependency.
+- Commands:
+
+```bash
+cd core && cargo test
+cd core && cargo test --all-targets
+cd core && cargo clippy --all-targets --all-features -- -D warnings
+cd ios && xcodegen generate && xcodebuild test -scheme KoinoAI -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+The iOS command is currently not runnable on this checkout because `xcodegen` is unavailable and no generated project is committed.
+
+### 2) Test Layout
+
+- Test file placement pattern: Rust inline `#[cfg(test)]` modules; Swift tests in `ios/KoinoAITests/`.
+- Naming convention: `*Tests.swift` for XCTest classes; descriptive Rust function names.
+- Setup files and where they run: none present.
+
+### 3) Test Scope Matrix
+
+| Scope | Covered? | Typical target | Notes |
+|-------|----------|----------------|-------|
+| Unit | yes | request validation, bearer auth, route status behavior | Rust suite passed 10 tests; Swift not executed. |
+| Integration | no | HTTP routes, real HF transfer, SwiftLlama | `[TODO]` |
+| E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
+
+### 4) Mocking and Isolation Strategy
+
+- Main mocking approach: pure values and temporary files; `HubClient` is injectable by `URLSession` but no mock protocol exists.
+- Isolation guarantees: tests use local JSON and a unique temporary file; no shared external state is asserted.
+- Common failure mode in tests: network/device tests cannot run without Xcode, simulator/device and external service access.
+
+### 5) Coverage and Quality Signals
+
+- Coverage tool + threshold: `[TODO]`; no configuration found.
+- Current reported coverage: `[TODO]`.
+- Known gaps/flaky areas: download cancellation/race, HTTP route behavior, SSE, engine cancellation, memory/thermal lifecycle, device network paths.
+
+### 6) Evidence
+
+- `core/src/lib.rs`
+- `core/src/request.rs`
+- `ios/KoinoAITests/HubClientTests.swift`
+- `ios/KoinoAITests/ModelPathsTests.swift`
+- `docs/codebase/.codebase-scan.txt`

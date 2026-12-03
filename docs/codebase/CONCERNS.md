@@ -1,0 +1,58 @@
+# Codebase Concerns
+
+## Core Sections (Required)
+
+### 1) Top Risks (Prioritized)
+
+| Severity | Concern | Evidence | Impact | Suggested action |
+|----------|---------|----------|--------|------------------|
+| high | Rust API has no inference engine and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Define and connect a real engine boundary; keep 503 only when no model is loaded. |
+| high | iOS app has no generated Xcode project and no verified build | `ios/project.yml`, audit tool output | SwiftLlama/Metal code may not compile or link | Generate the project and run simulator/device builds. |
+| high | Swift and Rust paths are disconnected | `LocalChatView.swift`, `core/src/main.rs` | Local chat cannot be exposed through the documented API | Define FFI/API ownership and integration tests. |
+| medium | GGUF validation checks only the magic header | `ModelPaths.validateGGUF` | Invalid/truncated/unsupported files can reach the engine | Add size/hash/metadata validation before publication. |
+| medium | Download has no durable resume/recovery or auth | `ModelStore.swift` | Large downloads can fail or expose gated models incorrectly | Add background/resume state, Keychain token and redirect policy. |
+
+### 2) Technical Debt
+
+| Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
+|-----------|---------------|-------|-----------------|---------------|
+| Rust engine boundary is still absent | Request fields are validated but no engine consumes them yet | `core/src/lib.rs`, `core/src/request.rs` | API remains 503 and cannot serve a model | Define and connect the real engine contract; preserve explicit 503 until then. |
+| No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `docs/codebase/.codebase-scan.txt` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
+| No iOS test execution record | Project generation/tooling is missing | `ios/README.md`, `ios/project.yml` | Swift code can regress silently | Build and test with Xcode on simulator. |
+
+### 3) Security Concerns
+
+| Risk | OWASP category (if applicable) | Evidence | Current mitigation | Gap |
+|------|--------------------------------|----------|--------------------|-----|
+| API auth exists only in desktop process and token lifecycle is static | A07 | `core/src/main.rs`, `core/src/lib.rs` | Bearer token and constant-time comparison | Rotation, secure iOS storage and rate limiting are missing. |
+| HF downloads do not support gated auth or redirect/domain policy | A10 | `HubClient.swift`, `ModelStore.swift` | HTTPS, pinned revision and path validation | Token/redirect allow-list, checksum and license acceptance are missing. |
+| Request body is bounded but concurrency/timeout limits are incomplete | A04 | `core/src/lib.rs`, `request.rs` | 128 KiB body and field limits | Per-request timeout, queue and cancellation are missing. |
+
+### 4) Performance and Scaling Concerns
+
+| Concern | Evidence | Current symptom | Scaling risk | Suggested improvement |
+|---------|----------|-----------------|-------------|-----------------------|
+| Full local model is loaded by the Swift client with fixed context/batch values | `LocalChatView.swift` | No measured memory or token metrics | Device memory/thermal failures | Expose measured capabilities and adaptive limits. |
+| No HTTP concurrency or queue policy | `core/src/lib.rs`, `docs/SPECIFICATIONS.md` | Any future engine would need external serialization | Concurrent generation can exhaust memory | Add one-generation gate, queue status and cancellation. |
+
+### 5) Fragile/High-Churn Areas
+
+| Area | Why fragile | Churn signal | Safe change strategy |
+|------|-------------|--------------|----------------------|
+| `ios/KoinoAI/ModelStore.swift` | Mixes persistence, URLSession callbacks and publication | Top churn file in scan history | Add focused tests and preserve staging/lock invariants. |
+| `ios/KoinoAI/KoinoAIApp.swift` | Owns shared store and tab composition | Top churn file in scan history | Keep dependency injection stable while adding tabs. |
+| `core/src/lib.rs` | Contract/auth/route state in one file | Recent history includes API contract changes | Add route-level tests before splitting modules. |
+
+### 6) `[ASK USER]` Questions
+
+1. [ASK USER] Quelle licence de projet doit être publiée dans le dépôt ?
+2. [ASK USER] Quels modèles exacts d’iPhone/iPad et versions iOS doivent constituer la matrice appareil obligatoire ?
+3. [ASK USER] Le choix iOS 26.0 est-il définitif, ou faut-il définir un minimum compatible avec les appareils cibles ?
+
+### 7) Evidence
+
+- `docs/codebase/.codebase-scan.txt`
+- `core/src/lib.rs`
+- `core/src/request.rs`
+- `ios/KoinoAI/ModelStore.swift`
+- `ios/project.yml`
