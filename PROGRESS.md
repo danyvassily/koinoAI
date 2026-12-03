@@ -32,15 +32,15 @@ Dernier lot fonctionnel poussé : `8760cdd` (`Add MLX Swift inference path`). Le
 - Tailscale : `ServerClient` classe les endpoints loopback, MagicDNS `*.ts.net`, IPv4 tailnet `100.64.0.0/10`, IPv6 tailnet `fd7a:115c:a1e0::/48` et HTTPS; l’interface affiche le mode détecté et le client n’embarque aucune auth key. Les tests de politique et la compilation iOS sont validés, mais aucune connexion tailnet sur appareil n’est déclarée.
 - MLX Swift : ajout d’un onglet safetensors séparé de GGUF, avec `MLXLLM`/`MLXLMCommon`, `LLMModelFactory`, `ChatSession`, téléchargement Hugging Face et tokenizer réels. Les adaptateurs `Downloader`/`TokenizerLoader` sont implémentés directement afin d’éviter le produit macro `MLXHuggingFace`, dont SwiftSyntax ne se résout pas dans le graphe simulateur. La compilation `iphoneos` et `iphonesimulator` est validée; l’exécution modèle sur Apple Silicon reste non prouvée.
 - Validation de reprise MLX : `cargo test --all-features` réussit avec 20 tests, `cargo fmt --check` et Clippy réussissent. Le build XCTest MLX réussit; l’exécution ciblée reste bloquée par l’absence de runtime/device (`Unable to find a device matching ... iPhone 17`, CoreSimulator indisponible). Le commit `8760cdd` est poussé sur `origin/main`.
-- Appareil physique détecté le 2026-12-04 : `devicectl` voit l’iPhone15,4 `00008120-00024C16025BC01E` comme jumelé et disponible. Le build Xcode signé est bloqué avant compilation finale car le Mode développeur iOS est désactivé sur l’appareil; aucune installation ni génération réelle n’est déclarée.
+- Appareil physique détecté le 2026-12-04 : `devicectl` voit l’iPhone15,4 `00008120-00024C16025BC01E` comme jumelé, disponible et physique; le Mode développeur est maintenant activé. Le build signé est bloqué par l’absence d’identité de signature (`security find-identity`: 0 valide) et de profil de provisioning local; aucune installation ni génération réelle n’est déclarée.
 
 ## Étape en cours
 
-**Lot 17 — validation sur iPhone en attente du Mode développeur.** L’appareil est jumelé et visible par `devicectl`, mais Xcode ne peut pas l’utiliser tant que le Mode développeur n’est pas activé dans les réglages iOS. Après activation, reprendre par build signé, installation, test XCTest ciblé puis génération SwiftLlama/MLX et cycle premier plan/arrière-plan.
+**Lot 17 — validation sur iPhone en attente du provisioning Apple.** L’appareil et le Mode développeur sont prêts. Xcode réclame une équipe de développement, une identité de signature et un provisioning profile; après connexion d’un compte Apple dans Xcode et activation de la signature automatique, reprendre par build signé, installation, test XCTest ciblé puis génération SwiftLlama/MLX et cycle premier plan/arrière-plan.
 
 ## À faire ensuite, dans l’ordre
 
-1. Activer le Mode développeur sur l’iPhone, puis tester la génération SwiftLlama et MLX, l’annulation, la reprise des callbacks et le passage premier-plan/arrière-plan.
+1. Connecter un compte Apple dans Xcode, sélectionner l’équipe de développement et activer la signature automatique, puis tester la génération SwiftLlama et MLX, l’annulation, la reprise des callbacks et le passage premier-plan/arrière-plan.
 2. Vérifier la connexion réelle Mac↔iPhone via Tailscale, MagicDNS/IP tailnet, ACL et changement de réseau.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
 4. Évaluer les API iOS de calcul en arrière-plan uniquement après preuve sur matériel compatible.
