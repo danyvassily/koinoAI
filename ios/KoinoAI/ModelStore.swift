@@ -76,10 +76,15 @@ final class ModelStore: ObservableObject {
         } catch { self.error = error.localizedDescription }
     }
 
+    func weightsURL(for model: InstalledModel) -> URL? {
+        guard models.contains(where: { $0.id == model.id }) else { return nil }
+        return root.appendingPathComponent(model.id).appendingPathComponent("model.gguf")
+    }
+
     private func reload() {
         do {
             let folders = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-            models = folders.compactMap { folder in
+            models = folders.filter { !$0.lastPathComponent.hasPrefix(".partial-") }.compactMap { folder in
                 guard let data = try? Data(contentsOf: folder.appendingPathComponent("metadata.json")),
                       let model = try? JSONDecoder().decode(InstalledModel.self, from: data),
                       model.id == folder.lastPathComponent,
@@ -134,10 +139,11 @@ final class ModelStore: ObservableObject {
                 }
             }
             task = download
+            let taskID = download.taskIdentifier
             observation = download.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] value, _ in
                 let fraction = value.totalUnitCount > 0 ? value.fractionCompleted : nil
                 Task { @MainActor in
-                    guard self?.task?.taskIdentifier == download.taskIdentifier else { return }
+                    guard self?.task?.taskIdentifier == taskID else { return }
                     self?.progress = fraction
                 }
             }
