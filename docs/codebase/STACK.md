@@ -9,7 +9,7 @@
 | Primary language | Swift for the iOS app; Rust for the HTTP core | `ios/KoinoAI/*.swift`, `core/src/*.rs` |
 | Runtime + version | Swift 6.4.2 / Xcode 27.2 on the audit host; Rust 1.94.1; iOS deployment target 26.0 | `ios/project.yml`; audit terminal output; `core/Cargo.toml` |
 | Package manager | Cargo for Rust; Swift Package Manager dependency declaration | `core/Cargo.toml`, `ios/project.yml` |
-| Module/build system | Cargo crate and XcodeGen project specification; generated `.xcodeproj` is absent | `core/Cargo.toml`, `ios/project.yml` |
+| Module/build system | Cargo crate and Xcode project generated from XcodeGen specification | `core/Cargo.toml`, `ios/project.yml`, `ios/KoinoAI.xcodeproj/project.pbxproj` |
 
 ### 2) Production Frameworks and Dependencies
 
@@ -29,7 +29,7 @@
 | `cargo clippy` | Rust linting | `AGENTS.md`, audit command |
 | `cargo test` | Rust unit tests | `core/src/lib.rs`, `core/src/request.rs` |
 | XCTest | Swift unit tests | `ios/KoinoAITests/*.swift` |
-| XcodeGen | Intended iOS project generation; unavailable on audit host | `ios/README.md`, audit command |
+| XcodeGen 2.49.0 | Regenerates the checked-in iOS project | `ios/project.yml`, `ios/KoinoAI.xcodeproj/project.pbxproj`, audit command |
 
 ### 4) Key Commands
 
@@ -51,4 +51,4 @@ cd ios && xcodegen generate
 - `core/Cargo.toml`
 - `ios/project.yml`
 - `AGENTS.md`
-- `docs/codebase/.codebase-scan.txt`
+- `ios/KoinoAI.xcodeproj/project.pbxproj`

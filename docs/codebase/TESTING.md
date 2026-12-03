@@ -15,7 +15,7 @@ cd core && cargo clippy --all-targets --all-features -- -D warnings
 cd ios && xcodegen generate && xcodebuild test -scheme KoinoAI -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-The iOS command is currently not runnable on this checkout because `xcodegen` is unavailable and no generated project is committed.
+The simulator test bundle compiles with `build-for-testing`; runtime XCTest execution is currently unavailable because CoreSimulator returns `Connection refused` on the audit host.
 
 ### 2) Test Layout
 
@@ -27,7 +27,7 @@ The iOS command is currently not runnable on this checkout because `xcodegen` is
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | request validation, bearer auth, route status behavior | Rust suite passed 10 tests; Swift not executed. |
+| Unit | yes | request validation, bearer auth, route status behavior, Swift URL/path fixtures | Rust suite passed 10 tests; Swift test bundle compiled but did not execute. |
 | Integration | no | HTTP routes, real HF transfer, SwiftLlama | `[TODO]` |
 | E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
 
@@ -49,4 +49,4 @@ The iOS command is currently not runnable on this checkout because `xcodegen` is
 - `core/src/request.rs`
 - `ios/KoinoAITests/HubClientTests.swift`
 - `ios/KoinoAITests/ModelPathsTests.swift`
-- `docs/codebase/.codebase-scan.txt`
+- `PROGRESS.md`

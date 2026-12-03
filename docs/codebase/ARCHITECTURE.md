@@ -43,7 +43,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`. A s
 - The Swift inference path and Rust HTTP path are disconnected, so the app cannot yet serve a real request through the documented OpenAI-compatible API.
 - Model validation only checks the four-byte GGUF magic, not metadata, architecture, size or checksum.
 - `ModelStore` uses a default foreground `URLSession` and has no persisted resume/recovery state.
-- The iOS project cannot be built from the repository until XcodeGen or an equivalent project generation step is available.
+- Physical-device execution and runtime inference remain unverified even though the generated iOS project and simulator test bundle compile.
 
 ### 6) Evidence
 

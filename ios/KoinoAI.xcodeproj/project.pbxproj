@@ -1,0 +1,451 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1068558C4D9834D31571D0F2 /* SwiftLlama in Frameworks */ = {isa = PBXBuildFile; productRef = 4C1EBA827B640D4F7F9DF676 /* SwiftLlama */; };
+		4A139D4541D84DB361123E11 /* HubClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564E120CB051F988A13407D8 /* HubClientTests.swift */; };
+		585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CBA21213C20F84C329AD03 /* LocalChatView.swift */; };
+		8B1BE288D7F8405360A7E3A7 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38122E9894393F82F4DC6222 /* HubClient.swift */; };
+		A4B267170AE7E5845D08EF6C /* ModelPathsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */; };
+		B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */; };
+		E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */; };
+		E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7520A81A56B36481F4DAA41D /* ExplorerView.swift */; };
+		F26E92094CD889625945CA1A /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E628F972B53F72142AA9F5 /* LibraryView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A30AD17C4681D208480EEFD0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7D89B470F5E2B72F666101BB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 326EC715F687F39A3CC30795;
+			remoteInfo = KoinoAI;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KoinoAIApp.swift; sourceTree = "<group>"; };
+		2F92DD71FDC400F139377FE0 /* KoinoAITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KoinoAITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		37632BE0697B1A65573123E0 /* KoinoAI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KoinoAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		38122E9894393F82F4DC6222 /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
+		564E120CB051F988A13407D8 /* HubClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClientTests.swift; sourceTree = "<group>"; };
+		68CBA21213C20F84C329AD03 /* LocalChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalChatView.swift; sourceTree = "<group>"; };
+		7520A81A56B36481F4DAA41D /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
+		8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPathsTests.swift; sourceTree = "<group>"; };
+		A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStore.swift; sourceTree = "<group>"; };
+		F1E628F972B53F72142AA9F5 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F1FED457C755964A5D21997C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1068558C4D9834D31571D0F2 /* SwiftLlama in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		09118A7CC196DA1EE9FDD481 = {
+			isa = PBXGroup;
+			children = (
+				22C398EB25E7ABD6F14B337F /* KoinoAI */,
+				AA88EC863405658EC1EAB3AA /* KoinoAITests */,
+				38460CC33149EF18C02CA6EF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		22C398EB25E7ABD6F14B337F /* KoinoAI */ = {
+			isa = PBXGroup;
+			children = (
+				7520A81A56B36481F4DAA41D /* ExplorerView.swift */,
+				38122E9894393F82F4DC6222 /* HubClient.swift */,
+				0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */,
+				F1E628F972B53F72142AA9F5 /* LibraryView.swift */,
+				68CBA21213C20F84C329AD03 /* LocalChatView.swift */,
+				A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */,
+			);
+			path = KoinoAI;
+			sourceTree = "<group>";
+		};
+		38460CC33149EF18C02CA6EF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				37632BE0697B1A65573123E0 /* KoinoAI.app */,
+				2F92DD71FDC400F139377FE0 /* KoinoAITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA88EC863405658EC1EAB3AA /* KoinoAITests */ = {
+			isa = PBXGroup;
+			children = (
+				564E120CB051F988A13407D8 /* HubClientTests.swift */,
+				8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */,
+			);
+			path = KoinoAITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		326EC715F687F39A3CC30795 /* KoinoAI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F1397A484A9CD1578D8ABB9E /* Build configuration list for PBXNativeTarget "KoinoAI" */;
+			buildPhases = (
+				267D34E1F8FA3CB7499794A6 /* Sources */,
+				F1FED457C755964A5D21997C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KoinoAI;
+			packageProductDependencies = (
+				4C1EBA827B640D4F7F9DF676 /* SwiftLlama */,
+			);
+			productName = KoinoAI;
+			productReference = 37632BE0697B1A65573123E0 /* KoinoAI.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9855BC48BD94B5D08BDAA94E /* KoinoAITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A19BC8A379C9701413F35D92 /* Build configuration list for PBXNativeTarget "KoinoAITests" */;
+			buildPhases = (
+				BCB340846DF5E08AFC39235F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0289669B2BDF89768119E3D5 /* PBXTargetDependency */,
+			);
+			name = KoinoAITests;
+			packageProductDependencies = (
+			);
+			productName = KoinoAITests;
+			productReference = 2F92DD71FDC400F139377FE0 /* KoinoAITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7D89B470F5E2B72F666101BB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 3B0F5ED6CD296D085A46FD04 /* Build configuration list for PBXProject "KoinoAI" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 09118A7CC196DA1EE9FDD481;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 38460CC33149EF18C02CA6EF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				326EC715F687F39A3CC30795 /* KoinoAI */,
+				9855BC48BD94B5D08BDAA94E /* KoinoAITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		267D34E1F8FA3CB7499794A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */,
+				8B1BE288D7F8405360A7E3A7 /* HubClient.swift in Sources */,
+				B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */,
+				F26E92094CD889625945CA1A /* LibraryView.swift in Sources */,
+				585CDAD8B907CE171FD471C4 /* LocalChatView.swift in Sources */,
+				E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCB340846DF5E08AFC39235F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A139D4541D84DB361123E11 /* HubClientTests.swift in Sources */,
+				A4B267170AE7E5845D08EF6C /* ModelPathsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0289669B2BDF89768119E3D5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 326EC715F687F39A3CC30795 /* KoinoAI */;
+			targetProxy = A30AD17C4681D208480EEFD0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		075D1F9916AE8BBDAEC199D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KoinoAI.app/KoinoAI";
+			};
+			name = Debug;
+		};
+		0B330A144BBD2818CF061961 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect KoinoAI to your private network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1AE466FD08525C04D019B18D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		40411802B1A2945132D6BD15 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KoinoAI.app/KoinoAI";
+			};
+			name = Release;
+		};
+		A1096C5039DD4915762FFA13 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect KoinoAI to your private network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.koino.ai;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E650E08B16500CDB74CDD713 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3B0F5ED6CD296D085A46FD04 /* Build configuration list for PBXProject "KoinoAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E650E08B16500CDB74CDD713 /* Debug */,
+				1AE466FD08525C04D019B18D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A19BC8A379C9701413F35D92 /* Build configuration list for PBXNativeTarget "KoinoAITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				075D1F9916AE8BBDAEC199D5 /* Debug */,
+				40411802B1A2945132D6BD15 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F1397A484A9CD1578D8ABB9E /* Build configuration list for PBXNativeTarget "KoinoAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B330A144BBD2818CF061961 /* Debug */,
+				A1096C5039DD4915762FFA13 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pgorzelany/swift-llama-cpp";
+			requirement = {
+				kind = exactVersion;
+				version = 1.2.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4C1EBA827B640D4F7F9DF676 /* SwiftLlama */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F6BF6B1E26600E9CE640DF2 /* XCRemoteSwiftPackageReference "swift-llama-cpp" */;
+			productName = SwiftLlama;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7D89B470F5E2B72F666101BB /* Project object */;
+}

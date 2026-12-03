@@ -17,7 +17,7 @@
 
 - Main runtime entry: `core/src/main.rs` for the desktop Rust smoke server; `ios/KoinoAI/KoinoAIApp.swift` for the iOS app.
 - Secondary entry points: `core/src/lib.rs::router`; SwiftUI tabs in `ios/KoinoAI/KoinoAIApp.swift`.
-- How entry is selected: Cargo binary convention for Rust; `@main` and the XcodeGen target declaration for iOS. The `.xcodeproj` is not generated in the repository.
+- How entry is selected: Cargo binary convention for Rust; `@main` and the generated Xcode target for iOS. `ios/project.yml` remains the regeneration source.
 
 ### 3) Module Boundaries
 
@@ -36,7 +36,7 @@
 
 ### 5) Evidence
 
-- `docs/codebase/.codebase-scan.txt`
+- `ios/KoinoAI.xcodeproj/project.pbxproj`
 - `core/src/main.rs`
 - `ios/project.yml`
 - `ios/KoinoAI/KoinoAIApp.swift`

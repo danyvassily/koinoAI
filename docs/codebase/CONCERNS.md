@@ -7,7 +7,7 @@
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
 | high | Rust API has no inference engine and returns 503 for chat | `core/src/lib.rs` | Product MVP cannot serve a model | Define and connect a real engine boundary; keep 503 only when no model is loaded. |
-| high | iOS app has no generated Xcode project and no verified build | `ios/project.yml`, audit tool output | SwiftLlama/Metal code may not compile or link | Generate the project and run simulator/device builds. |
+| high | iOS app has no physical-device/runtime inference verification | `ios/README.md`, `PROGRESS.md` | Metal generation or lifecycle issues may remain hidden | Run XCTest and a real GGUF generation smoke test on target hardware. |
 | high | Swift and Rust paths are disconnected | `LocalChatView.swift`, `core/src/main.rs` | Local chat cannot be exposed through the documented API | Define FFI/API ownership and integration tests. |
 | medium | GGUF validation checks only the magic header | `ModelPaths.validateGGUF` | Invalid/truncated/unsupported files can reach the engine | Add size/hash/metadata validation before publication. |
 | medium | Download has no durable resume/recovery or auth | `ModelStore.swift` | Large downloads can fail or expose gated models incorrectly | Add background/resume state, Keychain token and redirect policy. |
@@ -17,8 +17,8 @@
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |-----------|---------------|-------|-----------------|---------------|
 | Rust engine boundary is still absent | Request fields are validated but no engine consumes them yet | `core/src/lib.rs`, `core/src/request.rs` | API remains 503 and cannot serve a model | Define and connect the real engine contract; preserve explicit 503 until then. |
-| No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `docs/codebase/.codebase-scan.txt` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
-| No iOS test execution record | Project generation/tooling is missing | `ios/README.md`, `ios/project.yml` | Swift code can regress silently | Build and test with Xcode on simulator. |
+| No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
+| No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
 
 ### 3) Security Concerns
 
@@ -51,7 +51,7 @@
 
 ### 7) Evidence
 
-- `docs/codebase/.codebase-scan.txt`
+- `PROGRESS.md`
 - `core/src/lib.rs`
 - `core/src/request.rs`
 - `ios/KoinoAI/ModelStore.swift`
