@@ -1,0 +1,11 @@
+target/
+.DS_Store
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
+*.gguf
+*.safetensors
+*.p12
+*.mobileprovision
