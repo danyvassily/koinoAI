@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `b6a87d2` (`Record pushed Rust foundation progress`), poussé sur `origin/main`.
+Dernier commit distant observé : `bf78dc5` (`Validate native Xcode and Metal build`), poussé sur `origin/main`.
 
 ## État actuel
 
