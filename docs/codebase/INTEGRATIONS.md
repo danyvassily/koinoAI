@@ -9,7 +9,7 @@
 | Hugging Face Hub | HTTPS API/download | Search models, inspect blob metadata and download pinned GGUF weights | Public requests or optional read token from Keychain; gated downloads are detected and blocked | high | `ios/KoinoAI/HubClient.swift`, `ModelStore.swift`, `SettingsView.swift` |
 | SwiftLlama | Swift Package/native runtime | Local GGUF generation | Package dependency, no app credential | high | `ios/project.yml`, `LocalChatView.swift` |
 | Rust `InferenceEngine` | In-process trait boundary | Convert validated OpenAI requests into real engine calls | No production implementation; `NoEngine` is explicit | high | `core/src/lib.rs`, `core/src/request.rs` |
-| Rust HTTP server | HTTP/OpenAI-compatible API | Swift health/model connectivity and future chat transport | `KOINO_API_KEY`; bind address is loopback unless `KOINO_BIND_ADDRESS` is set | high | `core/src/main.rs`, `ios/KoinoAI/ServerClient.swift` |
+| Rust HTTP server | HTTP/OpenAI-compatible API | Swift health/model connectivity and authenticated chat/SSE transport | `KOINO_API_KEY`; bind address is loopback unless `KOINO_BIND_ADDRESS` is set | high | `core/src/main.rs`, `ios/KoinoAI/ServerClient.swift` |
 | crates.io | Cargo registry | Resolve Rust dependencies at build time | Cargo/network | medium | `core/Cargo.toml`, generated `core/Cargo.lock` |
 | Tailscale | `[TODO]` private network integration | Required by specification, not implemented | `[TODO]` | high | `docs/SPECIFICATIONS.md` |
 
@@ -38,7 +38,7 @@
 
 - Logging around external calls: no structured integration logging is present.
 - Metrics/tracing coverage: none; dashboard metrics are `[TODO]`.
-- Missing visibility gaps: chat request state, SSE consumption, download recovery, license-acceptance state, engine state, queue, thermal state, TTFT and tokens/s are not exposed by the current integration layer.
+- Missing visibility gaps: remote chat runtime status, physical network evidence, download recovery, license-acceptance state, engine state, queue, thermal state, TTFT and tokens/s are not exposed by the current integration layer.
 
 ### 6) Evidence
 

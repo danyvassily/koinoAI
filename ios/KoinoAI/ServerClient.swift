@@ -32,6 +32,7 @@ enum ServerClientError: LocalizedError, Equatable {
     case missingToken
     case invalidResponse
     case httpStatus(Int)
+    case remoteError(String)
 
     var errorDescription: String? {
         switch self {
@@ -39,8 +40,48 @@ enum ServerClientError: LocalizedError, Equatable {
         case .missingToken: "Un token API est requis pour lister les modèles."
         case .invalidResponse: "Réponse du serveur invalide."
         case .httpStatus(let status): "Le serveur a répondu avec le statut HTTP \(status)."
+        case .remoteError(let message): message
         }
     }
+}
+
+struct ServerChatMessage: Encodable, Sendable, Equatable {
+    let role: String
+    let content: String
+}
+
+private struct ServerChatRequest: Encodable {
+    let model: String
+    let messages: [ServerChatMessage]
+    let stream: Bool
+    let temperature: Float
+    let maxTokens: UInt32
+
+    enum CodingKeys: String, CodingKey {
+        case model
+        case messages
+        case stream
+        case temperature
+        case maxTokens = "max_tokens"
+    }
+}
+
+private struct ServerChatResponse: Decodable {
+    struct Choice: Decodable {
+        struct Message: Decodable { let content: String? }
+        let message: Message
+    }
+    let choices: [Choice]
+}
+
+private struct ServerChatChunk: Decodable {
+    struct Choice: Decodable {
+        struct Delta: Decodable { let content: String? }
+        let delta: Delta
+    }
+    struct RemoteError: Decodable { let message: String }
+    let choices: [Choice]?
+    let error: RemoteError?
 }
 
 struct ServerClient: Sendable {
@@ -79,6 +120,82 @@ struct ServerClient: Sendable {
         request.setValue("Bearer \(normalizedToken)", forHTTPHeaderField: "Authorization")
         let payload: ServerModelsResponse = try await decode(request)
         return payload.data
+    }
+
+    func complete(
+        baseURL: String,
+        token: String,
+        model: String,
+        messages: [ServerChatMessage],
+        temperature: Float = 0.7,
+        maxTokens: UInt32 = 2_048
+    ) async throws -> String {
+        let normalizedToken = try normalizedToken(token)
+        let request = try chatRequest(baseURL: baseURL, token: normalizedToken, model: model, messages: messages,
+                                      stream: false, temperature: temperature, maxTokens: maxTokens)
+        let response: ServerChatResponse = try await decode(request)
+        guard let content = response.choices.first?.message.content else { throw ServerClientError.invalidResponse }
+        return content
+    }
+
+    func streamCompletion(
+        baseURL: String,
+        token: String,
+        model: String,
+        messages: [ServerChatMessage],
+        temperature: Float = 0.7,
+        maxTokens: UInt32 = 2_048
+    ) throws -> AsyncThrowingStream<String, Error> {
+        let normalizedToken = try normalizedToken(token)
+        let request = try chatRequest(baseURL: baseURL, token: normalizedToken, model: model, messages: messages,
+                                      stream: true, temperature: temperature, maxTokens: maxTokens)
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    let (bytes, response) = try await session.bytes(for: request)
+                    guard let http = response as? HTTPURLResponse else { throw ServerClientError.invalidResponse }
+                    guard (200..<300).contains(http.statusCode) else { throw ServerClientError.httpStatus(http.statusCode) }
+                    for try await line in bytes.lines {
+                        guard line.hasPrefix("data:") else { continue }
+                        let data = line.dropFirst("data:".count).trimmingCharacters(in: .whitespaces)
+                        if data == "[DONE]" { break }
+                        let chunk = try JSONDecoder().decode(ServerChatChunk.self, from: Data(data.utf8))
+                        if let remoteError = chunk.error { throw ServerClientError.remoteError(remoteError.message) }
+                        for choice in chunk.choices ?? [] {
+                            if let content = choice.delta.content { continuation.yield(content) }
+                        }
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { @Sendable _ in task.cancel() }
+        }
+    }
+
+    private func normalizedToken(_ token: String) throws -> String {
+        let value = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { throw ServerClientError.missingToken }
+        return value
+    }
+
+    private func chatRequest(
+        baseURL: String,
+        token: String,
+        model: String,
+        messages: [ServerChatMessage],
+        stream: Bool,
+        temperature: Float,
+        maxTokens: UInt32
+    ) throws -> URLRequest {
+        var request = URLRequest(url: try Self.endpoint(baseURL: baseURL, path: "/v1/chat/completions"))
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(ServerChatRequest(model: model, messages: messages, stream: stream,
+                                                                        temperature: temperature, maxTokens: maxTokens))
+        return request
     }
 
     private func decode<T: Decodable>(_ request: URLRequest) async throws -> T {

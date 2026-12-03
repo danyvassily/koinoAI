@@ -14,7 +14,7 @@
 [SwiftUI Explorer] -> [HubClient] -> [Hugging Face API]
 [ModelDetailView] -> [ModelStore] -> [pinned GGUF file / Application Support]
 [LocalChatView] -> [LocalInferenceEngine] -> [SwiftLlama] -> [streamed local text]
-[ServerView] -> [ServerClient] -> [Rust /health + /v1/models]
+[ServerView] -> [ServerClient] -> [Rust /health + /v1/models + /v1/chat/completions SSE]
 [Rust main] -> [Axum router] -> [auth + request validation] -> [InferenceEngine boundary] -> [503 until real engine]
 ```
 
@@ -30,7 +30,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 | SwiftLlama call site | Native local generation request and cancellation task | HTTP auth or catalogue search | `ios/KoinoAI/LocalChatView.swift` |
 | `LocalInferenceEngine` | GGUF lifecycle, sampling request validation, streaming and cancellation boundary | Rust HTTP transport or UI presentation | `ios/KoinoAI/InferenceEngine.swift` |
 | `InferenceEngine` | Rust-side model listing, completion and fragment-stream boundary | Swift lifecycle or Metal implementation | `core/src/lib.rs`, `core/src/request.rs` |
-| `ServerClient` | Swift HTTP health/model calls, URL validation and response decoding | Local inference, token persistence or server lifecycle | `ios/KoinoAI/ServerClient.swift` |
+| `ServerClient` | Swift HTTP health/model/chat calls, URL validation, JSON and SSE decoding | Local inference, token persistence or server lifecycle | `ios/KoinoAI/ServerClient.swift` |
 | Rust router/request modules | Bearer auth, bounded JSON contract, HTTP errors | iOS lifecycle and Metal state | `core/src/lib.rs`, `core/src/request.rs` |
 
 ### 4) Reused Patterns
@@ -44,7 +44,8 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 
 ### 5) Known Architectural Risks
 
-- The Swift inference path and Rust HTTP path are disconnected, so the app cannot yet serve a real request through the documented OpenAI-compatible API.
+- The Swift local inference path and Rust production engine remain disconnected; the remote HTTP client is wired but the server still uses `NoEngine`.
+- The Swift client now has the authenticated chat/SSE transport, but it has not yet been exercised against a ready model or physical network path.
 - The Rust route now exposes an injectable `InferenceEngine` contract, but the production implementation is still `NoEngine` until Swift/Metal FFI exists.
 - Model validation checks magic, catalog size and SHA-256 when Hugging Face supplies them, but does not yet parse complete GGUF metadata or verify architecture compatibility.
 - `LocalInferenceEngine` reports a conservative fixed context limit until GGUF metadata parsing is implemented.

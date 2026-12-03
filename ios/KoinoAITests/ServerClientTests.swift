@@ -19,4 +19,17 @@ final class ServerClientTests: XCTestCase {
         let models = try JSONDecoder().decode([String: [ServerModel]].self, from: Data(#"{"data":[{"id":"local","object":"model","owned_by":"koinoai"}]}"#.utf8))
         XCTAssertEqual(models["data"]?.first?.id, "local")
     }
+
+    func testBuildsOpenAIChatRequestEndpointAndRequiresToken() throws {
+        let url = try ServerClient.endpoint(baseURL: "http://127.0.0.1:8080", path: "/v1/chat/completions")
+        XCTAssertEqual(url.path, "/v1/chat/completions")
+        XCTAssertThrowsError(try ServerClient().streamCompletion(
+            baseURL: url.deletingLastPathComponent().deletingLastPathComponent().absoluteString,
+            token: "",
+            model: "local",
+            messages: [ServerChatMessage(role: "user", content: "hello")]
+        )) { error in
+            XCTAssertEqual(error as? ServerClientError, .missingToken)
+        }
+    }
 }

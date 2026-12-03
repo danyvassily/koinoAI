@@ -8,6 +8,9 @@ struct ServerView: View {
     @State private var models: [ServerModel] = []
     @State private var error: String?
     @State private var isLoading = false
+    @State private var prompt = ""
+    @State private var answer = ""
+    @State private var chatTask: Task<Void, Never>?
     private let client = ServerClient()
 
     var body: some View {
@@ -53,6 +56,18 @@ struct ServerView: View {
                         }
                     }
                 }
+                if let model = models.first, health?.inferenceReady == true {
+                    Section("Chat distant · \(model.id)") {
+                        TextField("Votre message", text: $prompt, axis: .vertical)
+                            .lineLimit(3...8)
+                            .disabled(chatTask != nil)
+                        Button(chatTask == nil ? "Envoyer en streaming" : "Arrêter") {
+                            if chatTask == nil { send(model: model.id) } else { chatTask?.cancel() }
+                        }
+                        .disabled(prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && chatTask == nil)
+                        if !answer.isEmpty { Text(answer).textSelection(.enabled) }
+                    }
+                }
                 if let error { Text(error).foregroundStyle(.red) }
                 Section("Sécurité") {
                     Text("Le token est conservé dans le Keychain. Utilisez HTTPS ou un réseau privé de confiance pour une adresse distante.")
@@ -65,6 +80,7 @@ struct ServerView: View {
                 hasToken = (try? ServerTokenStore().read()) != nil
                 refresh()
             }
+            .onDisappear { chatTask?.cancel() }
         }
     }
 
@@ -113,6 +129,34 @@ struct ServerView: View {
                     isLoading = false
                 }
             }
+        }
+    }
+
+    private func send(model: String) {
+        guard let savedToken = try? ServerTokenStore().read(), !savedToken.isEmpty else {
+            error = ServerClientError.missingToken.localizedDescription
+            return
+        }
+        let configuredURL = baseURL
+        let input = prompt
+        answer = ""
+        error = nil
+        chatTask = Task {
+            do {
+                let stream = try client.streamCompletion(
+                    baseURL: configuredURL,
+                    token: savedToken,
+                    model: model,
+                    messages: [ServerChatMessage(role: "user", content: input)]
+                )
+                for try await fragment in stream {
+                    try Task.checkCancellation()
+                    answer += fragment
+                }
+            } catch {
+                if !Task.isCancelled { self.error = error.localizedDescription }
+            }
+            chatTask = nil
         }
     }
 }
