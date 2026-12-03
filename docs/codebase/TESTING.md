@@ -27,7 +27,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/metadata/checksum/inference-request fixtures | Rust suite passed 13 tests; Swift test bundle compiled but did not execute. |
+| Unit | yes | request validation, engine-request mapping, bearer auth, route status/response behavior, OpenAI SSE mapping with test adapter, Swift URL/path/metadata/checksum/inference-request/server-client fixtures | Rust suite passed 13 tests; Swift test bundle compiled but did not execute. |
 | Integration | no | HTTP routes, real HF transfer, SwiftLlama | `[TODO]` |
 | E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
 
@@ -41,7 +41,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 - Coverage tool + threshold: `[TODO]`; no configuration found.
 - Current reported coverage: `[TODO]`.
-- Known gaps/flaky areas: real HF transfer, Keychain runtime behavior, download cancellation/race, SSE with a real engine, Rust/Swift FFI, engine cancellation, memory/thermal lifecycle, device network paths.
+- Known gaps/flaky areas: real HF transfer, Keychain runtime behavior, download cancellation/race, remote server integration, SSE with a real engine, Rust/Swift FFI, engine cancellation, memory/thermal lifecycle, device network paths.
 
 ### 6) Evidence
 

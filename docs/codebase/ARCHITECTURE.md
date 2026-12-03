@@ -14,6 +14,7 @@
 [SwiftUI Explorer] -> [HubClient] -> [Hugging Face API]
 [ModelDetailView] -> [ModelStore] -> [pinned GGUF file / Application Support]
 [LocalChatView] -> [LocalInferenceEngine] -> [SwiftLlama] -> [streamed local text]
+[ServerView] -> [ServerClient] -> [Rust /health + /v1/models]
 [Rust main] -> [Axum router] -> [auth + request validation] -> [InferenceEngine boundary] -> [503 until real engine]
 ```
 
@@ -29,6 +30,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 | SwiftLlama call site | Native local generation request and cancellation task | HTTP auth or catalogue search | `ios/KoinoAI/LocalChatView.swift` |
 | `LocalInferenceEngine` | GGUF lifecycle, sampling request validation, streaming and cancellation boundary | Rust HTTP transport or UI presentation | `ios/KoinoAI/InferenceEngine.swift` |
 | `InferenceEngine` | Rust-side model listing, completion and fragment-stream boundary | Swift lifecycle or Metal implementation | `core/src/lib.rs`, `core/src/request.rs` |
+| `ServerClient` | Swift HTTP health/model calls, URL validation and response decoding | Local inference, token persistence or server lifecycle | `ios/KoinoAI/ServerClient.swift` |
 | Rust router/request modules | Bearer auth, bounded JSON contract, HTTP errors | iOS lifecycle and Metal state | `core/src/lib.rs`, `core/src/request.rs` |
 
 ### 4) Reused Patterns
