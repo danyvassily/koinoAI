@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `d0ff90d` (`Implement OpenAI streaming boundary`), poussé sur `origin/main`.
+Dernier commit distant observé : `c88f5a2` (`Connect Swift server status client`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -16,6 +16,7 @@ Dernier commit distant observé : `d0ff90d` (`Implement OpenAI streaming boundar
 - `xcodegen generate` : réussi avec XcodeGen 2.49.0; `ios/KoinoAI.xcodeproj` est maintenant versionné comme projet généré à partir de `ios/project.yml`.
 - Build iOS `iphoneos` sans signature : réussi avec Xcode 27.2 / iOS SDK 27.2; SwiftUI, SwiftLlama et le lien llama.cpp/Metal compilent.
 - Build des tests `iphonesimulator` : réussi (`build-for-testing`), incluant les tests XCTest arm64 et x86_64.
+- Connectivité Swift↔Rust : `ServerClient` et `ServerView` appellent réellement `/health` et `/v1/models`; le token serveur est stocké dans le Keychain. Le binaire accepte `KOINO_BIND_ADDRESS`, avec loopback sécurisé par défaut.
 - Intégration Hugging Face : métadonnées de blobs demandées avec `blobs=true`; taille et SHA-256 LFS vérifiés avant publication quand le catalogue les fournit.
 - Authentification Hugging Face : token de lecture facultatif dans le Keychain; l’en-tête `Authorization` est supprimé pour toute redirection hors domaine Hugging Face.
 - Modèles gated : détectés et explicitement bloqués tant que le flux d’acceptation de licence n’existe pas.
@@ -26,13 +27,14 @@ Dernier commit distant observé : `d0ff90d` (`Implement OpenAI streaming boundar
 
 ## Étape en cours
 
-**Lot 6 — flux OpenAI/SSE côté Rust.** Validé par 13 tests Rust, `cargo fmt --check`, Clippy, build release et smoke HTTP réel. `InferenceEngine` expose maintenant completion et fragments SSE; l’adaptateur n’existe que dans les tests, tandis que la production reste explicitement sans moteur et renvoie 503; le pont Swift/Metal FFI reste à construire.
+**Lot 7 — connectivité Swift vers le serveur Rust.** Validé par 13 tests Rust, `cargo fmt --check`, Clippy, build release, smoke HTTP réel, build iPhone et `build-for-testing` simulateur. Swift vérifie maintenant réellement la santé et les modèles exposés, sans prétendre que le chat distant est connecté; l’exécution XCTest et l’accès réseau depuis un appareil restent à faire.
 
 ## À faire ensuite, dans l’ordre
 
-1. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
-2. Ajouter SSE/non-streaming réels, état serveur, lifecycle et tests d’intégration.
-3. Ajouter reprise/récupération durable, acceptation de licence et validation complète des métadonnées GGUF.
+1. Ajouter le client Swift des chat completions et la consommation SSE/non-streaming avec tests d’intégration.
+2. Relier progressivement le serveur Rust au moteur Swift/Metal via une interface FFI explicite.
+3. Ajouter Tailscale, lifecycle serveur et tests réseau sur appareil.
+4. Ajouter reprise/récupération durable, acceptation de licence et validation complète des métadonnées GGUF.
 5. Traiter Tailscale, MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.
 
 ## Règles de preuve
