@@ -269,7 +269,10 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
 
     func cancel() {
         callbackContext.cancel()
-        Task { await callbackContext.service.stopCompletion() }
+        Task {
+            await callbackContext.service.stopCompletion()
+            callbackContext.reset()
+        }
     }
 
     func startServer(
@@ -287,8 +290,8 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
 
     private static let isReadyCallback: KoinoCoreIsReadyFn = { context in
         guard let context else { return false }
-        let callbackContext = Unmanaged<CallbackContext>.fromOpaque(context).takeUnretainedValue()
-        return !callbackContext.isCancelled
+        _ = Unmanaged<CallbackContext>.fromOpaque(context).takeUnretainedValue()
+        return true
     }
 
     private static let emitCallback: KoinoCoreEmitFn = { context, bytes, length in
@@ -301,6 +304,7 @@ final class RustLlamaEngineBridge: @unchecked Sendable {
         guard let context, let request, let emit else { return RustCoreStatus.invalidArgument }
         let callbackContext = Unmanaged<CallbackContext>.fromOpaque(context).takeUnretainedValue()
         return callbackContext.withGenerationLock {
+            callbackContext.reset()
             guard !callbackContext.isCancelled else { return RustCoreStatus.cancelled }
 
             let rawRequest = request.pointee

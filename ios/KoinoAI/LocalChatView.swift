@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LocalChatView: View {
     @EnvironmentObject private var store: ModelStore
+    @EnvironmentObject private var inference: InferenceCoordinator
     @State private var selectedID = ""
     @State private var prompt = ""
     @State private var answer = ""
@@ -9,9 +10,6 @@ struct LocalChatView: View {
     @State private var generation: Task<Void, Never>?
     @State private var useGPU = true
     @State private var capabilities: InferenceCapabilities?
-    @State private var engine = LocalInferenceEngine()
-    @State private var localServerPort: Int?
-    @State private var localServerError: String?
 
     var body: some View {
         NavigationStack {
@@ -46,7 +44,7 @@ struct LocalChatView: View {
                     Text(answer.isEmpty ? "Aucune réponse" : answer).textSelection(.enabled)
                 }
                 Section("Serveur Rust local") {
-                    if let localServerPort {
+                    if let localServerPort = inference.localServerPort {
                         Label("Disponible sur http://127.0.0.1:\(localServerPort)", systemImage: "checkmark.circle")
                             .foregroundStyle(.green)
                         Button("Arrêter le serveur", role: .destructive) { stopLocalServer() }
@@ -57,13 +55,13 @@ struct LocalChatView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    if let localServerError {
+                    if let localServerError = inference.localServerError {
                         Text(localServerError).foregroundStyle(.red)
                     }
                 }
             }
             .navigationTitle("Chat local")
-            .onDisappear { shutdown() }
+            .onDisappear { stopGenerationOnDisappear() }
         }
     }
 
@@ -82,9 +80,9 @@ struct LocalChatView: View {
         generation = Task {
             defer { store.unlockModel(model.id); generation = nil }
             do {
-                capabilities = try await engine.load(modelURL: url, useGPU: gpu)
+                capabilities = try await inference.engine.load(modelURL: url, useGPU: gpu)
                 let request = try InferenceRequest(messages: [.init(role: .user, content: input)])
-                let stream = try await engine.stream(request)
+                let stream = try await inference.engine.stream(request)
                 for try await fragment in stream {
                     try Task.checkCancellation()
                     if ProcessInfo.processInfo.thermalState == .critical {
@@ -101,42 +99,24 @@ struct LocalChatView: View {
 
     @MainActor private func stop() {
         generation?.cancel()
-        Task { await engine.cancel() }
+        Task { await inference.engine.cancel() }
     }
 
     @MainActor private func startLocalServer() {
         guard let model = store.models.first(where: { $0.id == selectedID }),
               let url = store.weightsURL(for: model) else { return }
         guard let token = try? ServerTokenStore().read(), !token.isEmpty else {
-            localServerError = ServerClientError.missingToken.localizedDescription
+            inference.reportLocalServerError(ServerClientError.missingToken.localizedDescription)
             return
         }
-        localServerError = nil
-        let gpu = useGPU
-        Task {
-            do {
-                let port = try await engine.startServer(modelURL: url, useGPU: gpu, apiToken: token)
-                localServerPort = port
-            } catch {
-                localServerError = error.localizedDescription
-            }
-        }
+        inference.startLocalServer(modelURL: url, useGPU: useGPU, apiToken: token)
     }
 
     @MainActor private func stopLocalServer() {
-        Task {
-            await engine.stopServer()
-            localServerPort = nil
-        }
+        inference.stopLocalServer()
     }
 
-    @MainActor private func shutdown() {
+    @MainActor private func stopGenerationOnDisappear() {
         generation?.cancel()
-        Task {
-            await engine.stopServer()
-            await engine.cancel()
-            await engine.unload()
-            await MainActor.run { localServerPort = nil }
-        }
     }
 }

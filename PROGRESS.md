@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `9677b87` (`Embed Rust server behind SwiftLlama callback`), poussé sur `origin/main`.
+Dernier commit distant observé : `9677b87` (`Embed Rust server behind SwiftLlama callback`), poussé sur `origin/main` avant le lot en cours.
 
 ## État actuel
 
@@ -28,14 +28,15 @@ Dernier commit distant observé : `9677b87` (`Embed Rust server behind SwiftLlam
 - Inference réelle dans le serveur Rust : non connectée. La frontière `InferenceEngine` et la conversion `EngineRequest` existent, mais le binaire de production utilise encore `NoEngine` et retourne 503 par conception.
 - Inference locale SwiftLlama : contrat `LocalInferenceEngine` ajouté autour du vrai `LlamaService` pour `load`, `unload`, `stream`, `cancel` et les capacités; le chemin compile et lie l’artefact llama.cpp/Metal vérifié, mais aucune génération sur appareil n’est encore validée.
 - FFI Swift/Rust : header C stable, bibliothèque statique `koino-core` et build phase Xcode ajoutés; `InferenceRequest` passe par la validation Rust et le chemin local utilise le callback C pour appeler le vrai `LlamaService`, relayer les fragments et annuler. Le serveur Axum embarqué peut démarrer sur loopback, exposer health/models/SSE avec le même callback et s’arrêter proprement; le binaire desktop utilise encore `NoEngine`.
+- Cycle de vie iOS : `InferenceCoordinator` possède le moteur local et le serveur embarqué au niveau de l’application; `LocalChatView` ne coupe plus le serveur lors de sa disparition, et le passage en arrière-plan déclenche arrêt serveur, annulation et déchargement. Le callback Swift réinitialise son état après annulation afin que les générations suivantes restent prêtes.
 
 ## Étape en cours
 
-**Lot 13 — serveur Axum embarqué et callback OpenAI.** Validé par 20 tests Rust, dont un test loopback externe pour `/health`, `/v1/models`, SSE callback et arrêt; compilation statique des trois targets iOS, build iPhoneOS et bundle XCTest arm64/x86_64. La génération réelle et l’exécution XCTest restent non déclarées sans appareil/runtime.
+**Lot 14 — coordinator iOS et cycle de vie du serveur local.** Validé par build iPhoneOS et `build-for-testing` simulateur après intégration de `InferenceCoordinator`, arrêt sur `scenePhase.background`, correction de la réinitialisation du callback après annulation et régénération XcodeGen. Les 20 tests Rust du lot précédent restent verts; la génération réelle, l’exécution XCTest et le comportement de suspension restent non déclarés sans appareil/runtime.
 
 ## À faire ensuite, dans l’ordre
 
-1. Déplacer le lifecycle du serveur local vers un coordinator applicatif si les tests appareil confirment la mémoire et l’arrêt.
+1. Tester sur appareil la génération, l’annulation, la reprise du callback et le passage premier-plan/arrière-plan.
 2. Ajouter Tailscale, connectivité distante et tests réseau sur appareil.
 3. Ajouter reprise/récupération durable, acceptation de licence et index tensoriel GGUF complet.
 4. Traiter MLX et BGContinuedProcessingTask uniquement après preuve sur matériel compatible.

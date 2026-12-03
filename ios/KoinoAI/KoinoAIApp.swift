@@ -3,6 +3,9 @@ import SwiftUI
 @main
 struct KoinoAIApp: App {
     @StateObject private var store = ModelStore()
+    @StateObject private var inference = InferenceCoordinator()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             TabView {
@@ -14,6 +17,12 @@ struct KoinoAIApp: App {
                 SettingsView().tabItem { Label("Réglages", systemImage: "gearshape") }
             }
             .environmentObject(store)
+            .environmentObject(inference)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background {
+                    inference.shutdown()
+                }
+            }
         }
     }
 }

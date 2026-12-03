@@ -18,6 +18,7 @@
 		B6F2A9CF6A3A56B37959917A /* InferenceEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE4A1B7815435AC174B7619 /* InferenceEngineTests.swift */; };
 		B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */; };
 		B98FDC19B30C925BF9F198A9 /* InferenceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C85AB5575765B8A47AC67E /* InferenceEngine.swift */; };
+		D4C7A533C5283D17E4F966D5 /* InferenceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7002023EDC13AB2D85AA9E51 /* InferenceCoordinator.swift */; };
 		E24FAFB771A2A0B6A7BCC067 /* ServerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8981DAADF1C4B38DC7F679 /* ServerView.swift */; };
 		E576FE450CB5057ADAB03466 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */; };
 		E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7520A81A56B36481F4DAA41D /* ExplorerView.swift */; };
@@ -45,6 +46,7 @@
 		577987AD71B94F49EE1A1E8A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		58E02BB5C2EA586E81000B14 /* RustCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCoreBridge.swift; sourceTree = "<group>"; };
 		68CBA21213C20F84C329AD03 /* LocalChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalChatView.swift; sourceTree = "<group>"; };
+		7002023EDC13AB2D85AA9E51 /* InferenceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceCoordinator.swift; sourceTree = "<group>"; };
 		7520A81A56B36481F4DAA41D /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
 		8042AC8F13230013B97E1D7D /* ModelPathsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPathsTests.swift; sourceTree = "<group>"; };
 		A5EFC35F32760EC0979CFBC6 /* ModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStore.swift; sourceTree = "<group>"; };
@@ -81,6 +83,7 @@
 			children = (
 				7520A81A56B36481F4DAA41D /* ExplorerView.swift */,
 				38122E9894393F82F4DC6222 /* HubClient.swift */,
+				7002023EDC13AB2D85AA9E51 /* InferenceCoordinator.swift */,
 				C9C85AB5575765B8A47AC67E /* InferenceEngine.swift */,
 				0238287DA3F9189D9A0D0266 /* KoinoAIApp.swift */,
 				F1E628F972B53F72142AA9F5 /* LibraryView.swift */,
@@ -218,6 +221,7 @@
 			files = (
 				E9675F36CD35241A4078A948 /* ExplorerView.swift in Sources */,
 				8B1BE288D7F8405360A7E3A7 /* HubClient.swift in Sources */,
+				D4C7A533C5283D17E4F966D5 /* InferenceCoordinator.swift in Sources */,
 				B98FDC19B30C925BF9F198A9 /* InferenceEngine.swift in Sources */,
 				B896538C77F5683B9D9E093F /* KoinoAIApp.swift in Sources */,
 				F26E92094CD889625945CA1A /* LibraryView.swift in Sources */,

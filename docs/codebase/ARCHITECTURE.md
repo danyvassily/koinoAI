@@ -13,13 +13,14 @@
 ```text
 [SwiftUI Explorer] -> [HubClient] -> [Hugging Face API]
 [ModelDetailView] -> [ModelStore] -> [pinned GGUF file / Application Support]
-[LocalChatView] -> [LocalInferenceEngine] -> [Rust C ABI validation] -> [SwiftLlama] -> [streamed local text]
-[LocalChatView] -> [RustCoreServer] -> [Axum /health + OpenAI SSE] -> [same SwiftLlama callback]
+[LocalChatView] -> [InferenceCoordinator] -> [LocalInferenceEngine] -> [Rust C ABI validation] -> [SwiftLlama] -> [streamed local text]
+[InferenceCoordinator] -> [RustCoreServer] -> [Axum /health + OpenAI SSE] -> [same SwiftLlama callback]
+[scenePhase.background] -> [InferenceCoordinator.shutdown] -> [RustCoreServer + SwiftLlama stop]
 [ServerView] -> [ServerClient] -> [Rust /health + /v1/models + /v1/chat/completions SSE]
 [Rust main] -> [Axum router] -> [auth + request validation] -> [InferenceEngine boundary] -> [503 until real engine]
 ```
 
-The iOS explorer searches and loads repository metadata through `HubClient`, requesting blob metadata when inspecting a repository. A selected non-gated GGUF is downloaded with an optional Keychain token to a staging directory, checked for GGUF magic, catalog size and SHA-256 when available, then atomically published by `ModelStore`. `LocalChatView` passes the published path to `LocalInferenceEngine`, which validates the request through the linked Rust C ABI, owns the `LlamaService` lifecycle, registers the callback gateway around the real SwiftLlama stream, and propagates cancellation and fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract, converts it to the shared `EngineRequest`, and invokes the `InferenceEngine` boundary. Production desktop/server startup currently uses `NoEngine` and therefore returns service unavailable; the iOS local path now uses the callback adapter, while a test-only Rust adapter proves HTTP response mapping without fabricating production output.
+The iOS explorer searches and loads repository metadata through `HubClient`, requesting blob metadata when inspecting a repository. A selected non-gated GGUF is downloaded with an optional Keychain token to a staging directory, checked for GGUF magic, catalog size and SHA-256 when available, then atomically published by `ModelStore`. `LocalChatView` asks the app-scoped `InferenceCoordinator` to pass the published path to `LocalInferenceEngine`; the coordinator owns the local server lifecycle and stops it on scene background. The engine validates requests through the linked Rust C ABI, owns the `LlamaService` lifecycle, registers the callback gateway around the real SwiftLlama stream, and propagates cancellation and fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract, converts it to the shared `EngineRequest`, and invokes the `InferenceEngine` boundary. Production desktop/server startup currently uses `NoEngine` and therefore returns service unavailable; the iOS local path now uses the callback adapter, while a test-only Rust adapter proves HTTP response mapping without fabricating production output.
 
 ### 3) Layer/Module Responsibilities
 
@@ -28,6 +29,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 | SwiftUI views | Navigation, user input, progress and presentation | Direct URL construction or file publication | `ios/KoinoAI/ExplorerView.swift`, `LibraryView.swift` |
 | `HubClient` | HF URL construction, HTTP status handling and decoding | Model persistence or UI state | `ios/KoinoAI/HubClient.swift` |
 | `ModelStore` / `ModelPaths` | Model identity, safe download paths, staging, metadata and deletion lock | Inference generation | `ios/KoinoAI/ModelStore.swift` |
+| `InferenceCoordinator` | App-scoped engine/server ownership and scene-background shutdown | Model persistence or HTTP protocol | `ios/KoinoAI/InferenceCoordinator.swift`, `ios/KoinoAI/KoinoAIApp.swift` |
 | SwiftLlama call site | Native local generation request and cancellation task | HTTP auth or catalogue search | `ios/KoinoAI/LocalChatView.swift` |
 | `LocalInferenceEngine` | GGUF lifecycle, sampling request validation, streaming and cancellation boundary | Rust HTTP transport or UI presentation | `ios/KoinoAI/InferenceEngine.swift` |
 | Rust C ABI/server | Stable C-layout request validation, callback engine gateway and embedded server lifecycle | Ownership of Swift actors or model memory | `core/include/koino_core.h`, `core/src/ffi.rs`, `core/src/server.rs`, `ios/KoinoAI/RustCoreBridge.swift` |

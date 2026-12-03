@@ -18,7 +18,7 @@
 
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |-----------|---------------|-------|-----------------|---------------|
-| Embedded server lifecycle is tied to Local Chat | The iOS server now shares SwiftLlama callbacks but is stopped when the view disappears | `ios/KoinoAI/LocalChatView.swift`, `ios/KoinoAI/InferenceEngine.swift` | A background or remote client loses service unexpectedly | Move ownership to an app-level coordinator after device lifecycle and memory behavior are verified. |
+| Embedded server lifecycle is app-scoped but not background-capable | `InferenceCoordinator` stops the server on scene background and owns shutdown of the local engine | `ios/KoinoAI/InferenceCoordinator.swift`, `ios/KoinoAI/KoinoAIApp.swift` | A suspended app cannot promise continued service; shutdown races still need device evidence | Verify foreground/background transitions and cancellation on hardware, then evaluate permitted background execution APIs. |
 | No Cargo CI or lockfile policy documented | Initial bootstrap omitted CI | `core/Cargo.lock`, `AGENTS.md` | Regressions may be merged unnoticed | Add reproducible CI after platform build contract is fixed. |
 | No iOS test execution record | CoreSimulator is unavailable on the audit host | `ios/README.md`, `PROGRESS.md` | Swift runtime behavior can regress silently | Run the compiled test bundle on a simulator or physical device. |
 
