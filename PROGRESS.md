@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `827d078` (`Record MLX progress`), poussé sur `origin/main`.
+Dernier lot fonctionnel poussé : `8760cdd` (`Add MLX Swift inference path`). Les commits de progression associés sont poussés sur `origin/main`.
 
 ## État actuel
 
