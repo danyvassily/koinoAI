@@ -1,0 +1,2 @@
+# iOS bootstrap
+Requires macOS, Xcode with iOS 26 SDK, XcodeGen. Run xcodegen generate from ios/, open KoinoAI.xcodeproj, choose simulator or physical device and configure signing. This first native shell searches the public Hugging Face catalogue and displays repository files; it does not yet download weights or run inference. No device build or runtime verification has been performed. The Rust desktop bootstrap is independent until FFI integration. Tests for URL construction and decoding are included.
