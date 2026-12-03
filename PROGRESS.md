@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `5b6b091` (`Scope local server lifecycle to app coordinator`), poussé sur `origin/main` avant le lot en cours.
+Dernier commit distant observé : `8963740` (`Classify Tailscale server endpoints`), poussé sur `origin/main`.
 
 ## État actuel
 
