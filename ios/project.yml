@@ -1,0 +1,26 @@
+name: KoinoAI
+options:
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  KoinoAI:
+    type: application
+    platform: iOS
+    sources: [KoinoAI]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: studio.koino.ai
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Connect KoinoAI to your private network."
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+  KoinoAITests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KoinoAITests]
+    dependencies:
+      - target: KoinoAI
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: studio.koino.ai.tests
