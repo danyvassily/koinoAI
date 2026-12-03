@@ -27,7 +27,7 @@ The simulator test bundle compiles with `build-for-testing`; runtime XCTest exec
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | request validation, bearer auth, route status behavior, Swift URL/path/metadata/checksum fixtures | Rust suite passed 10 tests; Swift test bundle compiled but did not execute. |
+| Unit | yes | request validation, bearer auth, route status behavior, Swift URL/path/metadata/checksum/inference-request fixtures | Rust suite passed 10 tests; Swift test bundle compiled but did not execute. |
 | Integration | no | HTTP routes, real HF transfer, SwiftLlama | `[TODO]` |
 | E2E | no | device generation and Mac/Tailscale streaming | `[TODO]` |
 

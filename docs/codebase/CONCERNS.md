@@ -11,6 +11,7 @@
 | high | Swift and Rust paths are disconnected | `LocalChatView.swift`, `core/src/main.rs` | Local chat cannot be exposed through the documented API | Define FFI/API ownership and integration tests. |
 | medium | GGUF validation does not parse complete metadata or architecture | `ModelPaths.validateGGUF`, `HubClient.swift` | A correctly hashed but unsupported GGUF can still reach the engine | Parse the GGUF metadata and verify the selected runtime architecture before publication. |
 | medium | Download has no durable resume/recovery or license workflow | `ModelStore.swift`, `ExplorerView.swift` | Large downloads can fail; gated models remain unavailable | Add persisted background/resume state and an explicit license-acceptance flow. |
+| medium | Local engine capabilities are conservative and not read from GGUF metadata | `InferenceEngine.swift` | Context/output limits may underuse or misrepresent a model | Parse GGUF metadata and verify runtime-compatible architecture on load. |
 
 ### 2) Technical Debt
 

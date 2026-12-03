@@ -24,9 +24,10 @@ The native app and test bundle compile on Xcode 27.2 with the iOS 27.2 SDK. XCTe
 - Downloads pinned to a commit SHA; validated path segments, GGUF magic bytes, catalog size and LFS SHA-256 when provided.
 - Optional Hugging Face read token stored in Keychain; authorization is stripped from redirects outside Hugging Face hosts.
 - Gated repositories are detected and kept blocked until a future license-acceptance flow exists.
+- A local inference contract now owns GGUF load/unload, streaming generation, cancellation and reported capabilities around SwiftLlama.
 - Persistent model library in Application Support, excluded from backup; atomic directory publication and confirmed deletion.
 
 ## Limitations
-No physical-device or runtime inference verification yet. Validation still does not parse the complete GGUF metadata or confirm architecture compatibility. There is no background transfer recovery, resume, multipart assembly, disk quota or server inference. Gated-model license acceptance is not implemented. A suspended app may interrupt a download; cancellation may race a completed transfer. Rust desktop bootstrap remains independent until FFI integration. Tailscale and server lifecycle remain unverified.
+No physical-device or runtime inference verification yet. The local engine contract is wired to SwiftLlama but no real GGUF generation has run on this host. Validation still does not parse the complete GGUF metadata or confirm architecture compatibility. There is no background transfer recovery, resume, multipart assembly, disk quota or server inference. Gated-model license acceptance is not implemented. A suspended app may interrupt a download; cancellation may race a completed transfer. Rust desktop bootstrap remains independent until FFI integration. Tailscale and server lifecycle remain unverified.
 
 Tests are included for search/detail URL construction, catalog and GGUF metadata decoding, path validation, revision pinning, identity, header, size and checksum checking. Their simulator test bundle compilation is verified; runtime execution remains pending an available simulator or device.

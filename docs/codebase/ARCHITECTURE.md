@@ -13,11 +13,11 @@
 ```text
 [SwiftUI Explorer] -> [HubClient] -> [Hugging Face API]
 [ModelDetailView] -> [ModelStore] -> [pinned GGUF file / Application Support]
-[LocalChatView] -> [SwiftLlama] -> [streamed local text]
+[LocalChatView] -> [LocalInferenceEngine] -> [SwiftLlama] -> [streamed local text]
 [Rust main] -> [Axum router] -> [auth + request validation] -> [503 until engine]
 ```
 
-The iOS explorer searches and loads repository metadata through `HubClient`, requesting blob metadata when inspecting a repository. A selected non-gated GGUF is downloaded with an optional Keychain token to a staging directory, checked for GGUF magic, catalog size and SHA-256 when available, then atomically published by `ModelStore`. `LocalChatView` passes the published path to `LlamaService` and appends streamed fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract and returns service unavailable because no engine is connected.
+The iOS explorer searches and loads repository metadata through `HubClient`, requesting blob metadata when inspecting a repository. A selected non-gated GGUF is downloaded with an optional Keychain token to a staging directory, checked for GGUF magic, catalog size and SHA-256 when available, then atomically published by `ModelStore`. `LocalChatView` passes the published path to `LocalInferenceEngine`, which owns the `LlamaService` lifecycle, single-generation gate, cancellation and streaming fragments. Separately, `core/src/main.rs` binds a loopback listener and routes requests through `core/src/lib.rs`; chat validates the JSON contract and returns service unavailable because no engine is connected.
 
 ### 3) Layer/Module Responsibilities
 
@@ -27,6 +27,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 | `HubClient` | HF URL construction, HTTP status handling and decoding | Model persistence or UI state | `ios/KoinoAI/HubClient.swift` |
 | `ModelStore` / `ModelPaths` | Model identity, safe download paths, staging, metadata and deletion lock | Inference generation | `ios/KoinoAI/ModelStore.swift` |
 | SwiftLlama call site | Native local generation request and cancellation task | HTTP auth or catalogue search | `ios/KoinoAI/LocalChatView.swift` |
+| `LocalInferenceEngine` | GGUF lifecycle, sampling request validation, streaming and cancellation boundary | Rust HTTP transport or UI presentation | `ios/KoinoAI/InferenceEngine.swift` |
 | Rust router/request modules | Bearer auth, bounded JSON contract, HTTP errors | iOS lifecycle and Metal state | `core/src/lib.rs`, `core/src/request.rs` |
 
 ### 4) Reused Patterns
@@ -42,6 +43,7 @@ The iOS explorer searches and loads repository metadata through `HubClient`, req
 
 - The Swift inference path and Rust HTTP path are disconnected, so the app cannot yet serve a real request through the documented OpenAI-compatible API.
 - Model validation checks magic, catalog size and SHA-256 when Hugging Face supplies them, but does not yet parse complete GGUF metadata or verify architecture compatibility.
+- `LocalInferenceEngine` reports a conservative fixed context limit until GGUF metadata parsing is implemented.
 - `ModelStore` uses a default foreground `URLSession` and has no persisted resume/recovery state.
 - Physical-device execution and runtime inference remain unverified even though the generated iOS project and simulator test bundle compile.
 

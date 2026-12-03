@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftLlama
 
 struct LocalChatView: View {
     @EnvironmentObject private var store: ModelStore
@@ -9,6 +8,8 @@ struct LocalChatView: View {
     @State private var error: String?
     @State private var generation: Task<Void, Never>?
     @State private var useGPU = true
+    @State private var capabilities: InferenceCapabilities?
+    @State private var engine = LocalInferenceEngine()
 
     var body: some View {
         NavigationStack {
@@ -19,7 +20,14 @@ struct LocalChatView: View {
                         ForEach(store.models) { model in Text(model.filename).tag(model.id) }
                     }.disabled(generation != nil)
                     Toggle("Accélération GPU", isOn: $useGPU).disabled(generation != nil)
-                    Text("Contexte initial : 2 048 tokens. Compatibilité à vérifier sur appareil.").font(.caption)
+                    if let capabilities {
+                        let gpuLabel = capabilities.supportsGPU ? "oui" : "non"
+                        Text("Contexte : \(capabilities.contextTokenLimit) tokens · sortie : \(capabilities.maxOutputTokenLimit) · GPU : \(gpuLabel)")
+                            .font(.caption)
+                    } else {
+                        Text("Contexte : 2 048 tokens. Les capacités seront confirmées au chargement.")
+                            .font(.caption)
+                    }
                 }
                 Section("Message") {
                     TextField("Votre message", text: $prompt, axis: .vertical)
@@ -28,7 +36,7 @@ struct LocalChatView: View {
                         .disabled(generation != nil || selectedID.isEmpty || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     if generation != nil {
                         ProgressView()
-                        Button("Arrêter", role: .destructive) { generation?.cancel() }
+                        Button("Arrêter", role: .destructive) { stop() }
                     }
                 }
                 Section("Réponse locale") {
@@ -37,7 +45,7 @@ struct LocalChatView: View {
                 }
             }
             .navigationTitle("Chat local")
-            .onDisappear { generation?.cancel() }
+            .onDisappear { shutdown() }
         }
     }
 
@@ -56,9 +64,9 @@ struct LocalChatView: View {
         generation = Task {
             defer { store.unlockModel(model.id); generation = nil }
             do {
-                let service = LlamaService(modelUrl: url, config: .init(batchSize: 128, maxTokenCount: 2048, useGPU: gpu))
-                let messages = [LlamaChatMessage(role: .user, content: input)]
-                let stream = try await service.streamCompletion(of: messages, samplingConfig: .init(temperature: 0.7, seed: 42))
+                capabilities = try await engine.load(modelURL: url, useGPU: gpu)
+                let request = try InferenceRequest(messages: [.init(role: .user, content: input)])
+                let stream = try await engine.stream(request)
                 for try await fragment in stream {
                     try Task.checkCancellation()
                     if ProcessInfo.processInfo.thermalState == .critical {
@@ -70,6 +78,19 @@ struct LocalChatView: View {
             } catch {
                 if !Task.isCancelled { self.error = error.localizedDescription }
             }
+        }
+    }
+
+    @MainActor private func stop() {
+        generation?.cancel()
+        Task { await engine.cancel() }
+    }
+
+    @MainActor private func shutdown() {
+        generation?.cancel()
+        Task {
+            await engine.cancel()
+            await engine.unload()
         }
     }
 }
