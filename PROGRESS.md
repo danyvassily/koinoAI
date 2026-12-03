@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-03
 Branche : `main`
-Dernier commit distant observé : `db34dee` (`Validate GGUF metadata before publication`), poussé sur `origin/main`.
+Dernier commit distant observé : `0e0481d` (`Harden remote Tailscale endpoint policy`), poussé sur `origin/main`.
 
 ## État actuel
 
@@ -21,6 +21,7 @@ Dernier commit distant observé : `db34dee` (`Validate GGUF metadata before publ
 - Validation GGUF : parse borné de l’en-tête version 2/3, compteurs, types de métadonnées et `general.architecture`; les fixtures XCTest ne se limitent plus au magic de quatre octets.
 - Authentification Hugging Face : token de lecture facultatif dans le Keychain; l’en-tête `Authorization` est supprimé pour toute redirection hors domaine Hugging Face.
 - Modèles gated : détectés et explicitement bloqués tant que le flux d’acceptation de licence n’existe pas.
+- Tailscale : aucune commande `tailscale`/`tailscaled` n’est installée sur l’hôte. La politique d’URL Swift refuse HTTP distant arbitraire et autorise uniquement loopback, HTTPS ou `*.ts.net`; aucune connexion tailnet réelle n’est déclarée.
 - Tests du lot HF : fixtures XCTest pour métadonnées, taille et checksum; compilation du bundle de tests confirmée.
 - Exécution XCTest simulateur : non exécutée; CoreSimulator renvoie `Connection refused` et aucun runtime/device disponible sur cet hôte.
 - Inference réelle dans le serveur Rust : non connectée. La frontière `InferenceEngine` et la conversion `EngineRequest` existent, mais le binaire de production utilise encore `NoEngine` et retourne 503 par conception.
@@ -28,7 +29,7 @@ Dernier commit distant observé : `db34dee` (`Validate GGUF metadata before publ
 
 ## Étape en cours
 
-**Lot 9 — validation GGUF structurée.** Validé par compilation `iphoneos` et `build-for-testing` simulateur après ajout du parseur borné d’en-tête/métadonnées et des fixtures associées. La taille et le SHA-256 restent vérifiés avant publication; l’exécution XCTest, le chargement d’un poids et la génération sur appareil restent à faire.
+**Lot 10 — politique de connectivité Tailscale.** Validé par compilation `iphoneos` et `build-for-testing` simulateur avec tests d’URL loopback/HTTPS/`*.ts.net`. Aucun daemon Tailscale ni appareil tailnet n’est disponible sur l’hôte; la connectivité réelle, le lifecycle et le test réseau restent bloqués par l’environnement.
 
 ## À faire ensuite, dans l’ordre
 
